@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salary to Hourly Calculator – Convert Any Salary Instantly</title>
+  <meta name="description" content="Convert your annual, monthly, or weekly salary to an hourly rate instantly. Includes tax estimates for US, UK, Canada, and Australia." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4a4a8a 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 520px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 { font-size: 1.2rem; margin-bottom: 24px; color: #1a1a2e; }
+
+    .input-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+    .input-row { display: flex; gap: 10px; }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus { border-color: #4a4a8a; }
+
+    select {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: #4a4a8a; }
+
+    select.full { width: 100%; }
+
+    /* Results */
+    .result-panel { display: none; }
+    .result-panel.visible { display: block; }
+
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .rate-box {
+      background: #f8f9ff;
+      border: 2px solid #e8eaff;
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      transition: transform 0.15s;
+    }
+
+    .rate-box:hover { transform: translateY(-2px); }
+
+    .rate-box.highlight {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4a4a8a 100%);
+      border-color: transparent;
+      color: white;
+    }
+
+    .rate-box .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #4a4a8a;
+      margin-bottom: 4px;
+    }
+
+    .rate-box.highlight .value { color: white; font-size: 1.6rem; }
+
+    .rate-box .label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+    }
+
+    .rate-box.highlight .label { color: rgba(255,255,255,0.8); }
+
+    /* Tax section */
+    .tax-block {
+      background: #fffbf0;
+      border: 2px solid #fbd38d;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .tax-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #744210;
+      margin-bottom: 16px;
+    }
+
+    .tax-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #fbd38d;
+      font-size: 14px;
+    }
+
+    .tax-row:last-child { border-bottom: none; }
+    .tax-row .t-label { color: #555; }
+    .tax-row .t-value { font-weight: 700; color: #744210; }
+    .tax-row .t-green { font-weight: 700; color: #276749; }
+
+    /* Work hours breakdown */
+    .hours-block {
+      background: #f0f4ff;
+      border: 2px solid #bee3f8;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .hours-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2b6cb0;
+      margin-bottom: 16px;
+    }
+
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #bee3f8;
+      font-size: 14px;
+    }
+
+    .hours-row:last-child { border-bottom: none; }
+    .hours-row .h-label { color: #555; }
+    .hours-row .h-value { font-weight: 700; color: #2b6cb0; }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section { line-height: 1.8; color: #555; }
+
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #4a4a8a; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>Salary to Hourly Calculator</h1>
+  <p>Convert any salary to an hourly rate instantly. See your before and after-tax earnings at every timescale.</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>💼 Enter Your Salary</h2>
+
+    <div class="input-group">
+      <label>Your Salary Amount</label>
+      <div class="input-row">
+        <input type="number" id="salaryAmount" placeholder="e.g. 65000" min="0" oninput="calculate()" />
+        <select id="salaryType" onchange="calculate()">
+          <option value="yearly">Per Year</option>
+          <option value="monthly">Per Month</option>
+          <option value="weekly">Per Week</option>
+          <option value="daily">Per Day</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Hours Worked Per Week</label>
+      <input type="number" id="hoursPerWeek" value="40" min="1" max="168"
+             oninput="calculate()" style="max-width:160px;" />
+      <div class="hint">Standard full-time is 40 hours/week</div>
+    </div>
+
+    <div class="input-group">
+      <label>Weeks Worked Per Year</label>
+      <input type="number" id="weeksPerYear" value="52" min="1" max="52"
+             oninput="calculate()" style="max-width:160px;" />
+      <div class="hint">Subtract vacation weeks if needed (e.g. 50 for 2 weeks off)</div>
+    </div>
+
+    <div class="input-group">
+      <label>Country (for tax estimate)</label>
+      <select id="country" class="full" onchange="calculate()">
+        <option value="us">🇺🇸 United States</option>
+        <option value="uk">🇬🇧 United Kingdom</option>
+        <option value="ca">🇨🇦 Canada</option>
+        <option value="au">🇦🇺 Australia</option>
+        <option value="none">🌍 Other / Skip tax estimate</option>
+      </select>
+    </div>
+
+    <!-- Results -->
+    <div class="result-panel" id="resultPanel">
+
+      <div class="rates-grid">
+        <div class="rate-box">
+          <div class="value" id="rateYearly">—</div>
+          <div class="label">Per Year</div>
+        </div>
+        <div class="rate-box">
+          <div class="value" id="rateMonthly">—</div>
+          <div class="label">Per Month</div>
+        </div>
+        <div class="rate-box">
+          <div class="value" id="rateWeekly">—</div>
+          <div class="label">Per Week</div>
+        </div>
+        <div class="rate-box">
+          <div class="value" id="rateDaily">—</div>
+          <div class="label">Per Day</div>
+        </div>
+        <div class="rate-box highlight">
+          <div class="value" id="rateHourly">—</div>
+          <div class="label">Per Hour</div>
+        </div>
+        <div class="rate-box">
+          <div class="value" id="rateMinute">—</div>
+          <div class="label">Per Minute</div>
+        </div>
+      </div>
+
+      <!-- Tax estimate -->
+      <div class="tax-block" id="taxBlock">
+        <h3>🧾 Estimated Tax Breakdown</h3>
+        <div class="tax-row">
+          <span class="t-label">Gross annual salary</span>
+          <span class="t-value" id="tax-gross">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="t-label">Estimated income tax</span>
+          <span class="t-value" id="tax-income">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="t-label">Social security / NI contributions</span>
+          <span class="t-value" id="tax-social">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="t-label">Estimated take-home (annual)</span>
+          <span class="t-green" id="tax-takehome">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="t-label">Take-home hourly rate</span>
+          <span class="t-green" id="tax-hourly">—</span>
+        </div>
+      </div>
+
+      <!-- Work hours breakdown -->
+      <div class="hours-block">
+        <h3>⏰ Your Work Hours This Year</h3>
+        <div class="hours-row">
+          <span class="h-label">Total working hours/year</span>
+          <span class="h-value" id="hours-total">—</span>
+        </div>
+        <div class="hours-row">
+          <span class="h-label">Working days/year</span>
+          <span class="h-value" id="hours-days">—</span>
+        </div>
+        <div class="hours-row">
+          <span class="h-label">Earnings per working minute</span>
+          <span class="h-value" id="hours-permin">—</span>
+        </div>
+        <div class="hours-row">
+          <span class="h-label">Earnings while you sleep (8hrs)</span>
+          <span class="h-value" id="hours-sleep">—</span>
+        </div>
+      </div>
+
+      <a class="share-btn" id="shareBtn" href="#" target="_blank">
+        🐦 Share My Hourly Rate on Twitter
+      </a>
+
+    </div>
+  </div>
+
+  <div class="ad-placeholder" id="ad-placeholder">Advertisement</div>
+
+  <div class="card article-section">
+    <h3>How to Convert Salary to Hourly Rate</h3>
+    <p>The basic formula is simple: divide your annual salary by the total number of hours you work per year. For a standard 40-hour week over 52 weeks, that's 2,080 hours. So a $65,000 annual salary works out to approximately $31.25 per hour before tax.</p>
+
+    <h3>Why Your After-Tax Hourly Rate Matters More</h3>
+    <p>Your gross hourly rate tells you what you earn on paper. But what you actually take home after income tax and social security contributions is what matters for budgeting and financial planning. Depending on your country and income level, your effective take-home rate can be 20–35% lower than your gross rate.</p>
+
+    <h3>Salary vs. Hourly: Which Is Better?</h3>
+    <p>Salaried positions often come with benefits like paid leave, health insurance, and retirement contributions that add significant value beyond the base pay. Hourly workers may earn more per hour but typically have less job security and fewer benefits. When comparing offers, always factor in the total compensation package.</p>
+
+    <h3>How Vacation Time Affects Your Real Hourly Rate</h3>
+    <p>If you work fewer than 52 weeks per year due to vacation or unpaid leave, your effective hourly rate changes. Use the "weeks worked per year" field to account for this. Someone earning $65,000 working 50 weeks earns a slightly higher effective hourly rate than someone working all 52.</p>
+
+    <h3>The Hidden Cost of Overtime</h3>
+    <p>If you regularly work more than your contracted hours without additional pay, your real hourly rate is lower than it appears. A $65,000 salary sounds different if you're working 50 hours a week instead of 40 — that's an effective hourly rate of $25 instead of $31.25.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+  <p style="margin-top:10px; font-size:12px; color:#718096;">
+    Tax estimates are simplified approximations based on standard rates and do not account for deductions, credits, or individual circumstances. Consult a tax professional for accurate figures.
+  </p>
+</footer>
+
+<script>
+  // Simplified tax models (2025 approximate rates)
+  const taxModels = {
+    us: (gross) => {
+      let tax = 0;
+      if (gross <= 11600)  tax = gross * 0.10;
+      else if (gross <= 47150) tax = 1160 + (gross - 11600) * 0.12;
+      else if (gross <= 100525) tax = 5426 + (gross - 47150) * 0.22;
+      else if (gross <= 191950) tax = 17168 + (gross - 100525) * 0.24;
+      else tax = 39110 + (gross - 191950) * 0.32;
+      const social = Math.min(gross, 160200) * 0.0765;
+      return { tax, social };
+    },
+    uk: (gross) => {
+      const personal = 12570;
+      const taxable  = Math.max(0, gross - personal);
+      let tax = 0;
+      if (taxable <= 37700) tax = taxable * 0.20;
+      else tax = 7540 + (taxable - 37700) * 0.40;
+      const social = gross > 12570 ? Math.min(gross - 12570, 37700) * 0.08 : 0;
+      return { tax, social };
+    },
+    ca: (gross) => {
+      let tax = 0;
+      if (gross <= 55867)  tax = gross * 0.15;
+      else if (gross <= 111733) tax = 8380 + (gross - 55867) * 0.205;
+      else if (gross <= 154906) tax = 19832 + (gross - 111733) * 0.26;
+      else tax = 31068 + (gross - 154906) * 0.29;
+      const social = Math.min(gross, 68500) * 0.0595;
+      return { tax, social };
+    },
+    au: (gross) => {
+      let tax = 0;
+      if (gross <= 18200)  tax = 0;
+      else if (gross <= 45000) tax = (gross - 18200) * 0.19;
+      else if (gross <= 120000) tax = 5092 + (gross - 45000) * 0.325;
+      else tax = 29467 + (gross - 120000) * 0.37;
+      const social = gross * 0.02;
+      return { tax, social };
+    },
+    none: () => ({ tax: 0, social: 0 })
+  };
+
+  function fmt(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2) + 'M';
+    if (n >= 1000)    return '$' + Math.round(n).toLocaleString();
+    if (n >= 1)       return '$' + n.toFixed(2);
+    return '$' + n.toFixed(4);
+  }
+
+  function calculate() {
+    const amount  = parseFloat(document.getElementById('salaryAmount').value);
+    const type    = document.getElementById('salaryType').value;
+    const hours   = parseFloat(document.getElementById('hoursPerWeek').value) || 40;
+    const weeks   = parseFloat(document.getElementById('weeksPerYear').value) || 52;
+    const country = document.getElementById('country').value;
+
+    if (!amount || amount <= 0) {
+      document.getElementById('resultPanel').classList.remove('visible');
+      return;
+    }
+
+    // Convert to annual
+    let annual;
+    if (type === 'yearly')  annual = amount;
+    if (type === 'monthly') annual = amount * 12;
+    if (type === 'weekly')  annual = amount * weeks;
+    if (type === 'daily')   annual = amount * weeks * 5;
+
+    const totalHours = hours * weeks;
+    const hourly  = annual / totalHours;
+    const daily   = hourly * hours;
+    const weekly  = daily * 5;
+    const monthly = annual / 12;
+
+    // Tax
+    const { tax, social } = taxModels[country](annual);
+    const takeHome        = annual - tax - social;
+    const takeHomeHourly  = takeHome / totalHours;
+
+    // Update rates
+    document.getElementById('rateYearly').textContent  = fmt(annual);
+    document.getElementById('rateMonthly').textContent = fmt(monthly);
+    document.getElementById('rateWeekly').textContent  = fmt(weekly);
+    document.getElementById('rateDaily').textContent   = fmt(daily);
+    document.getElementById('rateHourly').textContent  = fmt(hourly);
+    document.getElementById('rateMinute').textContent  = fmt(hourly / 60);
+
+    // Tax block
+    if (country === 'none') {
+      document.getElementById('taxBlock').style.display = 'none';
+    } else {
+      document.getElementById('taxBlock').style.display = 'block';
+      document.getElementById('tax-gross').textContent    = fmt(annual);
+      document.getElementById('tax-income').textContent   = '−' + fmt(tax);
+      document.getElementById('tax-social').textContent   = '−' + fmt(social);
+      document.getElementById('tax-takehome').textContent = fmt(takeHome);
+      document.getElementById('tax-hourly').textContent   = fmt(takeHomeHourly) + '/hr';
+    }
+
+    // Hours breakdown
+    document.getElementById('hours-total').textContent  = totalHours.toLocaleString() + ' hrs';
+    document.getElementById('hours-days').textContent   = (weeks * 5).toLocaleString() + ' days';
+    document.getElementById('hours-permin').textContent = fmt(hourly / 60);
+    document.getElementById('hours-sleep').textContent  = fmt(hourly * 8);
+
+    // Share
+    const tweet = `My salary works out to /hour before tax (/hour after tax). What's YOUR real hourly rate? 💰👇`;
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=&url=`;
+
+    document.getElementById('resultPanel').classList.add('visible');
+  }
+</script>
+
+</body>
+</html>

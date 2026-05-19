@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sleep Debt Calculator – How Much Sleep Are You Missing?</title>
+  <meta name="description" content="Calculate your accumulated sleep debt and find out how it's affecting your health, productivity, and life expectancy." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4a3f6b 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 520px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 { font-size: 1.2rem; margin-bottom: 24px; color: #1a1a2e; }
+
+    .input-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      max-width: 200px;
+    }
+
+    input[type="number"]:focus { border-color: #4a3f6b; }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: #4a3f6b; }
+
+    /* Weekly sleep grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .day-input {
+      text-align: center;
+    }
+
+    .day-input label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .day-input input {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px 4px;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .day-input input:focus { border-color: #4a3f6b; }
+    .day-input input.under { border-color: #fc8181; background: #fff5f5; }
+    .day-input input.over  { border-color: #68d391; background: #f0fff4; }
+    .day-input input.ok    { border-color: #76e4f7; background: #e6fffa; }
+
+    /* Results */
+    .result-panel { display: none; }
+    .result-panel.visible { display: block; }
+
+    .big-result {
+      text-align: center;
+      padding: 36px 24px;
+      border-radius: 16px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .big-result .label { font-size: 14px; opacity: 0.85; margin-bottom: 8px; }
+    .big-result .amount { font-size: 3.8rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+    .big-result .unit { font-size: 1rem; opacity: 0.85; margin-bottom: 8px; }
+    .big-result .sublabel { font-size: 14px; opacity: 0.75; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      border: 2px solid;
+    }
+
+    .stat-box .value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* Daily breakdown bar */
+    .breakdown { margin-bottom: 20px; }
+
+    .breakdown h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 14px;
+    }
+
+    .bar-item { margin-bottom: 12px; }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .bar-header .b-name { color: #555; font-weight: 600; }
+    .bar-header .b-val  { font-weight: 700; }
+    .b-pos { color: #276749; }
+    .b-neg { color: #e53e3e; }
+    .b-ok  { color: #2b6cb0; }
+
+    .bar-track {
+      background: #e2e8f0;
+      border-radius: 50px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .bar-fill-neg {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #e53e3e, #fc8181);
+      transition: width 0.6s ease;
+    }
+
+    .bar-fill-pos {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #276749, #68d391);
+      transition: width 0.6s ease;
+    }
+
+    /* Effects block */
+    .effects-block {
+      background: #fff5f5;
+      border: 2px solid #fed7d7;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .effects-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #c53030;
+      margin-bottom: 16px;
+    }
+
+    .effect-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #fed7d7;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .effect-row:last-child { border-bottom: none; }
+    .effect-row .e-icon { font-size: 1.1rem; min-width: 22px; }
+    .effect-row .e-text { color: #444; }
+    .effect-row .e-text strong { color: #c53030; }
+
+    /* Recovery block */
+    .recovery-block {
+      background: #f0fff4;
+      border: 2px solid #9ae6b4;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .recovery-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #276749;
+      margin-bottom: 16px;
+    }
+
+    .recovery-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #c6f6d5;
+      font-size: 14px;
+    }
+
+    .recovery-row:last-child { border-bottom: none; }
+    .recovery-row .r-label { color: #555; }
+    .recovery-row .r-value { font-weight: 700; color: #276749; }
+
+    .verdict-block {
+      border-left: 4px solid #4a3f6b;
+      background: #f8f5ff;
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    .verdict-block strong { color: #4a3f6b; }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section { line-height: 1.8; color: #555; }
+
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #4a3f6b; text-decoration: none; }
+
+    @media (max-width: 560px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+      .week-grid { grid-template-columns: repeat(4, 1fr); }
+      .big-result .amount { font-size: 2.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>😴 Sleep Debt Calculator</h1>
+  <p>Find out how much sleep you're missing each week — and what that debt is doing to your body and mind.</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>🛏️ Your Sleep This Week</h2>
+
+    <div class="input-group">
+      <label>How many hours of sleep do you need per night?</label>
+      <select id="needed" onchange="calculate()">
+        <option value="7">7 hours (minimum recommended)</option>
+        <option value="7.5">7.5 hours</option>
+        <option value="8" selected>8 hours (optimal for most adults)</option>
+        <option value="8.5">8.5 hours</option>
+        <option value="9">9 hours</option>
+      </select>
+      <div class="hint">The CDC recommends 7–9 hours for adults aged 18–60</div>
+    </div>
+
+    <div class="input-group">
+      <label>How many hours did you actually sleep each night this week?</label>
+      <div class="week-grid">
+        <div class="day-input">
+          <label>MON</label>
+          <input type="number" id="d0" value="7" min="0" max="24" step="0.5" oninput="colorDay(0); calculate()" />
+        </div>
+        <div class="day-input">
+          <label>TUE</label>
+          <input type="number" id="d1" value="6" min="0" max="24" step="0.5" oninput="colorDay(1); calculate()" />
+        </div>
+        <div class="day-input">
+          <label>WED</label>
+          <input type="number" id="d2" value="6.5" min="0" max="24" step="0.5" oninput="colorDay(2); calculate()" />
+        </div>
+        <div class="day-input">
+          <label>THU</label>
+          <input type="number" id="d3" value="5.5" min="0" max="24" step="0.5" oninput="colorDay(3); calculate()" />
+        </div>
+        <div class="day-input">
+          <label>FRI</label>
+          <input type="number" id="d4" value="7" min="0" max="24" step="0.5" oninput="colorDay(4); calculate()" />
+        </div>
+        <div class="day-input">
+          <label>SAT</label>
+          <input type="number" id="d5" value="8.5" min="0" max="24" step="0.5" oninput="colorDay(5); calculate()" />
+        </div>
+        <div class="day-input">
+          <label>SUN</label>
+          <input type="number" id="d6" value="8" min="0" max="24" step="0.5" oninput="colorDay(6); calculate()" />
+        </div>
+      </div>
+      <div class="hint">🔴 Under target &nbsp;|&nbsp; 🟢 Over target &nbsp;|&nbsp; 🔵 On target</div>
+    </div>
+
+    <div class="input-group">
+      <label>How long have you had this sleep pattern?</label>
+      <select id="duration" onchange="calculate()">
+        <option value="1">About 1 week</option>
+        <option value="4">About 1 month</option>
+        <option value="13">About 3 months</option>
+        <option value="26">About 6 months</option>
+        <option value="52">About 1 year</option>
+        <option value="104">About 2 years</option>
+        <option value="260">About 5 years</option>
+      </select>
+    </div>
+
+    <!-- Results -->
+    <div class="result-panel" id="resultPanel">
+
+      <div class="big-result" id="bigResult">
+        <div class="label">Your weekly sleep debt</div>
+        <div class="amount" id="weeklyDebt">0</div>
+        <div class="unit">hours of sleep debt this week</div>
+        <div class="sublabel" id="debtBadge"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box" style="background:#fff5f5; border-color:#fed7d7;">
+          <div class="value" style="color:#e53e3e;" id="totalDebt">—</div>
+          <div class="label">Total Accumulated Debt</div>
+        </div>
+        <div class="stat-box" style="background:#f8f5ff; border-color:#d6bcfa;">
+          <div class="value" style="color:#4a3f6b;" id="avgSleep">—</div>
+          <div class="label">Your Avg Sleep / Night</div>
+        </div>
+        <div class="stat-box" style="background:#fffbf0; border-color:#fbd38d;">
+          <div class="value" style="color:#744210;" id="debtDays">—</div>
+          <div class="label">Equivalent Full Nights Lost</div>
+        </div>
+        <div class="stat-box" style="background:#f0fff4; border-color:#9ae6b4;">
+          <div class="value" style="color:#276749;" id="recoveryDays">—</div>
+          <div class="label">Days to Fully Recover</div>
+        </div>
+      </div>
+
+      <!-- Daily breakdown -->
+      <div class="breakdown">
+        <h3>📊 Night-by-Night Breakdown</h3>
+        <div id="dayBars"></div>
+      </div>
+
+      <!-- Effects -->
+      <div class="effects-block" id="effectsBlock">
+        <h3>⚠️ How This Sleep Debt Is Affecting You</h3>
+        <div id="effectsList"></div>
+      </div>
+
+      <!-- Recovery plan -->
+      <div class="recovery-block">
+        <h3>✅ Your Recovery Plan</h3>
+        <div class="recovery-row">
+          <span class="r-label">Extra sleep needed per night to recover in 2 weeks</span>
+          <span class="r-value" id="rec-2wk">—</span>
+        </div>
+        <div class="recovery-row">
+          <span class="r-label">Extra sleep needed per night to recover in 1 month</span>
+          <span class="r-value" id="rec-1mo">—</span>
+        </div>
+        <div class="recovery-row">
+          <span class="r-label">Ideal bedtime if you wake at 7:00 AM</span>
+          <span class="r-value" id="rec-bedtime">—</span>
+        </div>
+        <div class="recovery-row">
+          <span class="r-label">Recommended nap duration (if needed)</span>
+          <span class="r-value">20 minutes (avoid over 30 min)</span>
+        </div>
+      </div>
+
+      <div class="verdict-block" id="verdictBlock"></div>
+
+      <a class="share-btn" id="shareBtn" href="#" target="_blank">
+        🐦 Share My Sleep Debt on Twitter
+      </a>
+
+    </div>
+  </div>
+
+  <div class="ad-placeholder" id="ad-placeholder">Advertisement</div>
+
+  <div class="card article-section">
+    <h3>What Is Sleep Debt?</h3>
+    <p>Sleep debt is the cumulative difference between the amount of sleep your body needs and the amount you actually get. Like financial debt, it accumulates over time and has real costs. If you need 8 hours but consistently get 6, you're adding 2 hours of sleep debt every night — 14 hours per week, 60+ hours per month.</p>
+
+    <h3>Can You "Catch Up" on Sleep?</h3>
+    <p>Research shows you can recover from short-term sleep debt with a few nights of extra sleep. However, chronic sleep deprivation — lasting weeks or months — has effects that aren't fully reversed by a single long weekend of sleep. The cognitive and metabolic impacts of long-term sleep loss require consistent sleep improvement over time.</p>
+
+    <h3>What Happens to Your Brain Without Enough Sleep</h3>
+    <p>Even mild sleep deprivation — just one hour less per night — measurably impairs reaction time, decision-making, emotional regulation, and memory consolidation. After 17 hours without sleep, cognitive impairment is equivalent to a blood alcohol level of 0.05%. After 24 hours, it's equivalent to 0.10% — legally drunk in most countries.</p>
+
+    <h3>Sleep and Physical Health</h3>
+    <p>Chronic sleep deprivation is associated with increased risk of obesity, type 2 diabetes, cardiovascular disease, and weakened immune function. During deep sleep, the body repairs tissue, synthesizes proteins, and releases growth hormone. Cutting sleep short consistently disrupts these essential processes.</p>
+
+    <h3>How to Improve Your Sleep Quality</h3>
+    <p>The most evidence-backed strategies include maintaining a consistent sleep and wake time (even on weekends), keeping your bedroom cool and dark, avoiding screens for 30–60 minutes before bed, limiting caffeine after 2 PM, and avoiding alcohol close to bedtime — which fragments sleep architecture even if it helps you fall asleep faster.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+  <p style="margin-top:10px; font-size:12px; color:#718096;">
+    Sleep recommendations are based on CDC and National Sleep Foundation guidelines. This tool is for informational purposes only and does not constitute medical advice.
+  </p>
+</footer>
+
+<script>
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  function colorDay(i) {
+    const needed = parseFloat(document.getElementById('needed').value) || 8;
+    const val    = parseFloat(document.getElementById('d' + i).value);
+    const el     = document.getElementById('d' + i);
+    el.classList.remove('under','over','ok');
+    if      (val < needed - 0.25) el.classList.add('under');
+    else if (val > needed + 0.25) el.classList.add('over');
+    else                          el.classList.add('ok');
+  }
+
+  function colorAllDays() {
+    for (let i = 0; i < 7; i++) colorDay(i);
+  }
+
+  function getBedtime(needed) {
+    const wakeHour   = 7;
+    const bedDecimal = wakeHour - needed;
+    let   hour       = Math.floor(bedDecimal);
+    const min        = Math.round((bedDecimal - hour) * 60);
+    const period     = hour >= 0 ? 'AM' : 'PM';
+    if (hour <= 0) hour += 12;
+    return `${hour}:${min.toString().padStart(2,'0')} ${period}`;
+  }
+
+  function calculate() {
+    const needed   = parseFloat(document.getElementById('needed').value) || 8;
+    const duration = parseFloat(document.getElementById('duration').value) || 1;
+
+    colorAllDays();
+
+    const slept = [];
+    let totalSlept = 0;
+    for (let i = 0; i < 7; i++) {
+      const v = parseFloat(document.getElementById('d' + i).value) || 0;
+      slept.push(v);
+      totalSlept += v;
+    }
+
+    const avgSleep    = totalSlept / 7;
+    const weeklyDebt  = Math.max(0, needed * 7 - totalSlept);
+    const totalDebt   = weeklyDebt * duration;
+    const debtDays    = totalDebt / 24;
+    const recoveryDays = Math.ceil(totalDebt / 1.5);
+
+    // Color theme based on severity
+    let color, badge, verdict;
+    if (weeklyDebt <= 0) {
+      color = '#276749'; badge = '🌟 No sleep debt this week — great job!';
+      verdict = `You're getting enough sleep this week. Your average of <strong>${avgSleep.toFixed(1)} hours/night</strong> meets your target. Keep this up — consistent sleep is one of the most powerful things you can do for your health.`;
+    } else if (weeklyDebt <= 3) {
+      color = '#744210'; badge = '⚠️ Mild sleep debt — worth addressing';
+      verdict = `You have a mild sleep debt of <strong>${weeklyDebt.toFixed(1)} hours</strong> this week. You're averaging <strong>${avgSleep.toFixed(1)} hours/night</strong> against a target of ${needed}. Try going to bed 30 minutes earlier on weeknights to recover gradually.`;
+    } else if (weeklyDebt <= 7) {
+      color = '#c05621'; badge = '🔴 Significant sleep debt — take action';
+      verdict = `Your sleep debt of <strong>${weeklyDebt.toFixed(1)} hours</strong> this week is significant. At ${avgSleep.toFixed(1)} hours/night average, you're running on empty. This level of deprivation measurably impairs your cognitive performance, mood, and immune system every single day.`;
+    } else {
+      color = '#e53e3e'; badge = '🚨 Severe sleep debt — health risk';
+      verdict = `A sleep debt of <strong>${weeklyDebt.toFixed(1)} hours</strong> in a single week is severe. You're averaging just <strong>${avgSleep.toFixed(1)} hours/night</strong> — far below what your body needs. Chronic deprivation at this level is associated with serious long-term health risks. Prioritizing sleep is urgent.`;
+    }
+
+    // Big result
+    document.getElementById('bigResult').style.background =
+      `linear-gradient(135deg, ${color} 0%, #4a3f6b 100%)`;
+    document.getElementById('weeklyDebt').textContent = weeklyDebt.toFixed(1);
+    document.getElementById('debtBadge').textContent  = badge;
+
+    // Stats
+    document.getElementById('totalDebt').textContent    = totalDebt.toFixed(1) + ' hrs';
+    document.getElementById('avgSleep').textContent     = avgSleep.toFixed(1) + ' hrs';
+    document.getElementById('debtDays').textContent     = debtDays.toFixed(1) + ' nights';
+    document.getElementById('recoveryDays').textContent = recoveryDays + ' days';
+
+    // Day bars
+    const maxDev = Math.max(...slept.map(v => Math.abs(v - needed)), 1);
+    let barsHTML = '';
+    days.forEach((day, i) => {
+      const diff    = slept[i] - needed;
+      const pct     = Math.min(100, Math.abs(diff) / maxDev * 100);
+      const isNeg   = diff < 0;
+      const valText = diff === 0 ? 'On target'
+                    : (diff > 0 ? '+' : '') + diff.toFixed(1) + ' hrs';
+      const cls     = isNeg ? 'b-neg' : (diff > 0 ? 'b-pos' : 'b-ok');
+      barsHTML += `
+        <div class="bar-item">
+          <div class="bar-header">
+            <span class="b-name">${day} — ${slept[i]}h slept</span>
+            <span class="b-val ${cls}">${valText}</span>
+          </div>
+          <div class="bar-track">
+            <div class="${isNeg ? 'bar-fill-neg' : 'bar-fill-pos'}"
+                 style="width:${pct}%"></div>
+          </div>
+        </div>`;
+    });
+    document.getElementById('dayBars').innerHTML = barsHTML;
+
+    // Effects
+    const effects = [];
+    if (weeklyDebt >= 1)
+      effects.push(['😴', 'Increased daytime sleepiness and difficulty concentrating']);
+    if (weeklyDebt >= 2)
+      effects.push(['🧠', `Reaction time and decision-making impaired — equivalent to mild alcohol intoxication`]);
+    if (weeklyDebt >= 3)
+      effects.push(['😤', 'Mood regulation affected — higher irritability, anxiety, and emotional reactivity']);
+    if (weeklyDebt >= 4)
+      effects.push(['🦠', 'Immune function reduced — you are more susceptible to illness']);
+    if (weeklyDebt >= 5)
+      effects.push(['⚖️', 'Hunger hormones disrupted — increased appetite and cravings for high-calorie foods']);
+    if (weeklyDebt >= 7)
+      effects.push(['❤️', 'Elevated cortisol and blood pressure — increased cardiovascular strain']);
+    if (weeklyDebt >= 10)
+      effects.push(['🧬', 'Chronic deprivation at this level is linked to long-term metabolic and cognitive damage']);
+
+    if (effects.length === 0)
+      effects.push(['✅', 'No significant effects — you are meeting your sleep needs this week']);
+
+    document.getElementById('effectsList').innerHTML = effects.map(([icon, text]) =>
+      `<div class="effect-row">
+        <span class="e-icon">${icon}</span>
+        <span class="e-text">${text}</span>
+      </div>`
+    ).join('');
+
+    // Recovery plan
+    const rec2wk = (weeklyDebt / 14).toFixed(1);
+    const rec1mo = (weeklyDebt / 30).toFixed(1);
+    document.getElementById('rec-2wk').textContent    = '+' + rec2wk + ' hrs/night';
+    document.getElementById('rec-1mo').textContent    = '+' + rec1mo + ' hrs/night';
+    document.getElementById('rec-bedtime').textContent = getBedtime(needed);
+
+    // Verdict
+    document.getElementById('verdictBlock').innerHTML = verdict;
+
+    // Share
+    const tweet = `I calculated my sleep debt: ${weeklyDebt.toFixed(1)} hours this week alone 😴 Over ${duration} weeks that's ${totalDebt.toFixed(0)} hours total. How much sleep debt do YOU have? 👇`;
+    const url   = encodeURIComponent(window.location.href);
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}&url=${url}`;
+
+    document.getElementById('resultPanel').classList.add('visible');
+  }
+
+  // Init on load
+  colorAllDays();
+  calculate();
+</script>
+
+</body>
+</html>

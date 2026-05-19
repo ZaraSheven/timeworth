@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Expectancy Calculator – How Long Will You Live?</title>
+  <meta name="description" content="Estimate your life expectancy based on your age, lifestyle, and habits. See how many days, hours, and minutes you have left." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #2d3748 0%, #718096 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 520px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .input-group { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      max-width: 200px;
+    }
+
+    input[type="number"]:focus { border-color: #718096; }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: #718096; }
+
+    .calc-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #2d3748 0%, #718096 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .calc-btn:hover { opacity: 0.9; }
+
+    /* Results */
+    .result-panel { display: none; }
+    .result-panel.visible { display: block; }
+
+    .big-result {
+      text-align: center;
+      padding: 36px 24px;
+      background: linear-gradient(135deg, #2d3748 0%, #718096 100%);
+      border-radius: 16px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .big-result .label { font-size: 14px; opacity: 0.85; margin-bottom: 8px; }
+    .big-result .amount { font-size: 4rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+    .big-result .unit { font-size: 1.1rem; opacity: 0.85; margin-bottom: 12px; }
+    .big-result .sublabel { font-size: 14px; opacity: 0.75; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: #f8f9ff;
+      border: 2px solid #e8eaff;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .stat-box .value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* Life progress bar */
+    .progress-block {
+      margin-bottom: 20px;
+    }
+
+    .progress-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      background: #e2e8f0;
+      border-radius: 50px;
+      height: 32px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .progress-lived {
+      height: 100%;
+      background: linear-gradient(90deg, #2d3748, #718096);
+      border-radius: 50px;
+      transition: width 1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* Factors block */
+    .factors-block {
+      background: #f8f9ff;
+      border: 2px solid #e8eaff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .factors-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+
+    .factor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e8eaff;
+      font-size: 14px;
+    }
+
+    .factor-row:last-child { border-bottom: none; }
+    .factor-row .f-label { color: #555; }
+    .factor-row .f-pos { font-weight: 700; color: #276749; }
+    .factor-row .f-neg { font-weight: 700; color: #e53e3e; }
+    .factor-row .f-neu { font-weight: 700; color: #718096; }
+
+    /* Countdown */
+    .countdown-block {
+      background: #fff5f7;
+      border: 2px solid #fed7e2;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .countdown-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #97266d;
+      margin-bottom: 16px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .countdown-item .c-num {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #97266d;
+    }
+
+    .countdown-item .c-label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+    }
+
+    .verdict-block {
+      border-left: 4px solid #718096;
+      background: #f8f9ff;
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    .verdict-block strong { color: #2d3748; }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section { line-height: 1.8; color: #555; }
+
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #718096; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+      .big-result .amount { font-size: 3rem; }
+      .countdown-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>Life Expectancy Calculator</h1>
+  <p>Based on your age, gender, and lifestyle habits — how long are you likely to live, and how much time do you have left?</p>
+</div>
+
+<div class="container">
+
+  <!-- Basic Info -->
+  <div class="card">
+    <h2>👤 About You</h2>
+
+    <div class="input-group">
+      <label>Your Current Age</label>
+      <input type="number" id="age" placeholder="e.g. 30" min="1" max="100" />
+    </div>
+
+    <div class="input-group">
+      <label>Biological Sex</label>
+      <select id="sex">
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Country / Region</label>
+      <select id="country">
+        <option value="78.5">🇺🇸 United States (78.5)</option>
+        <option value="81.0">🇬🇧 United Kingdom (81.0)</option>
+        <option value="82.0">🇨🇦 Canada (82.0)</option>
+        <option value="83.0">🇦🇺 Australia (83.0)</option>
+        <option value="84.3">🇯🇵 Japan (84.3)</option>
+        <option value="83.4">🇨🇭 Switzerland (83.4)</option>
+        <option value="80.9">🇩🇪 Germany (80.9)</option>
+        <option value="82.4">🇫🇷 France (82.4)</option>
+        <option value="78.2">🇨🇳 China (78.2)</option>
+        <option value="70.8">🇮🇳 India (70.8)</option>
+        <option value="75.0">🌍 World Average (75.0)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Lifestyle -->
+  <div class="card">
+    <h2>🏃 Lifestyle & Habits</h2>
+
+    <div class="input-group">
+      <label>Smoking</label>
+      <select id="smoking">
+        <option value="0">Non-smoker</option>
+        <option value="-5">Current smoker</option>
+        <option value="-2">Former smoker (quit 5+ years ago)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Exercise Frequency</label>
+      <select id="exercise">
+        <option value="3">Very active (5+ days/week)</option>
+        <option value="1.5">Moderately active (3–4 days/week)</option>
+        <option value="0">Lightly active (1–2 days/week)</option>
+        <option value="-2">Sedentary (rarely exercise)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Diet Quality</label>
+      <select id="diet">
+        <option value="2">Excellent (mostly whole foods)</option>
+        <option value="0">Average</option>
+        <option value="-2">Poor (mostly processed food)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Alcohol Consumption</label>
+      <select id="alcohol">
+        <option value="0">Non-drinker</option>
+        <option value="0.5">Light (1–2 drinks/week)</option>
+        <option value="-1">Moderate (3–7 drinks/week)</option>
+        <option value="-3">Heavy (8+ drinks/week)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Sleep Quality</label>
+      <select id="sleep">
+        <option value="1.5">Good (7–9 hours/night)</option>
+        <option value="0">Fair (6–7 hours/night)</option>
+        <option value="-2">Poor (under 6 hours/night)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Stress Level</label>
+      <select id="stress">
+        <option value="1">Low stress</option>
+        <option value="0">Moderate stress</option>
+        <option value="-2">High chronic stress</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Social Connections</label>
+      <select id="social">
+        <option value="1.5">Strong (close friends & family)</option>
+        <option value="0">Average</option>
+        <option value="-1.5">Isolated / lonely</option>
+      </select>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">
+      🔮 Calculate My Life Expectancy
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div class="result-panel" id="resultPanel">
+    <div class="card">
+
+      <div class="big-result">
+        <div class="label">Your estimated life expectancy</div>
+        <div class="amount" id="lifeExp">—</div>
+        <div class="unit">years old</div>
+        <div class="sublabel" id="yearsLeft">— years remaining</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="value" id="daysLeft">—</div>
+          <div class="label">Days Remaining</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="hoursLeft">—</div>
+          <div class="label">Hours Remaining</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="weeksLeft">—</div>
+          <div class="label">Weekends Left</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="summersLeft">—</div>
+          <div class="label">Summers Left</div>
+        </div>
+      </div>
+
+      <!-- Life progress bar -->
+      <div class="progress-block">
+        <h3>⏳ Your Life So Far</h3>
+        <div class="progress-track">
+          <div class="progress-lived" id="progressBar" style="width:0%">0%</div>
+        </div>
+        <div class="progress-labels">
+          <span>Birth</span>
+          <span id="progressLabel">You are here</span>
+          <span id="lifeExpLabel">Age —</span>
+        </div>
+      </div>
+
+      <!-- Lifestyle factors -->
+      <div class="factors-block">
+        <h3>🔬 How Your Habits Affect Your Lifespan</h3>
+        <div class="factor-row">
+          <span class="f-label">Base life expectancy (country + sex)</span>
+          <span class="f-neu" id="f-base">—</span>
+        </div>
+        <div class="factor-row">
+          <span class="f-label">🚬 Smoking</span>
+          <span id="f-smoking">—</span>
+        </div>
+        <div class="factor-row">
+          <span class="f-label">🏃 Exercise</span>
+          <span id="f-exercise">—</span>
+        </div>
+        <div class="factor-row">
+          <span class="f-label">🥗 Diet</span>
+          <span id="f-diet">—</span>
+        </div>
+        <div class="factor-row">
+          <span class="f-label">🍺 Alcohol</span>
+          <span id="f-alcohol">—</span>
+        </div>
+        <div class="factor-row">
+          <span class="f-label">😴 Sleep</span>
+          <span id="f-sleep">—</span>
+        </div>
+        <div class="factor-row">
+          <span class="f-label">😰 Stress</span>
+          <span id="f-stress">—</span>
+        </div>
+        <div class="factor-row">
+          <span class="f-label">👥 Social connections</span>
+          <span id="f-social">—</span>
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="countdown-block">
+        <h3>⏰ Time You Have Left</h3>
+        <div class="countdown-grid">
+          <div class="countdown-item">
+            <div class="c-num" id="c-years">—</div>
+            <div class="c-label">Years</div>
+          </div>
+          <div class="countdown-item">
+            <div class="c-num" id="c-months">—</div>
+            <div class="c-label">Months</div>
+          </div>
+          <div class="countdown-item">
+            <div class="c-num" id="c-days">—</div>
+            <div class="c-label">Days</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="verdict-block" id="verdictBlock"></div>
+
+      <a class="share-btn" id="shareBtn" href="#" target="_blank">
+        🐦 Share My Result on Twitter
+      </a>
+
+    </div>
+  </div>
+
+  <div class="ad-placeholder" id="ad-placeholder">Advertisement</div>
+
+  <div class="card article-section">
+    <h3>How Is Life Expectancy Calculated?</h3>
+    <p>Life expectancy is a statistical estimate based on population-level data. We start with the average life expectancy for your country and biological sex, then apply adjustments based on lifestyle factors that research has shown to significantly impact longevity. These include smoking, exercise, diet, sleep, alcohol consumption, stress, and social connection.</p>
+
+    <h3>The Biggest Factors That Affect How Long You Live</h3>
+    <p>Research consistently shows that smoking is the single largest modifiable risk factor for early death, reducing life expectancy by an average of 10 years. Regular exercise, good sleep, and strong social connections are among the most powerful positive factors — each associated with several additional years of life.</p>
+
+    <h3>Why Social Connection Matters More Than You Think</h3>
+    <p>Loneliness has been described by researchers as a public health crisis. Studies show that strong social relationships are associated with a 50% increase in survival odds — an effect comparable to quitting smoking. Isolation, by contrast, is associated with a significantly shorter lifespan.</p>
+
+    <h3>Can You Change Your Life Expectancy?</h3>
+    <p>Absolutely. While genetics play a role, research suggests that lifestyle factors account for the majority of variation in lifespan. The good news is that many of the most impactful changes — quitting smoking, exercising regularly, improving sleep — are within reach for most people.</p>
+
+    <h3>A Note on These Estimates</h3>
+    <p>This calculator provides a rough estimate for educational and reflective purposes only. Individual outcomes vary enormously based on genetics, healthcare access, accidents, and many factors we cannot model. Use this as a prompt for reflection, not a medical prediction.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+  <p style="margin-top:10px; font-size:12px; color:#718096;">
+    Life expectancy estimates are based on WHO and CDC population data. This tool is for educational purposes only and does not constitute medical advice.
+  </p>
+</footer>
+
+<script>
+  function fmtFactor(val) {
+    if (val > 0) return `<span class="f-pos">+years</span>`;
+    if (val < 0) return `<span class="f-neg">years</span>`;
+    return `<span class="f-neu">No change</span>`;
+  }
+
+  function fmtBig(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1000) return Math.round(n).toLocaleString();
+    return Math.round(n).toString();
+  }
+
+  function calculate() {
+    const age      = parseFloat(document.getElementById('age').value);
+    const sex      = document.getElementById('sex').value;
+    const baseExp  = parseFloat(document.getElementById('country').value);
+    const smoking  = parseFloat(document.getElementById('smoking').value);
+    const exercise = parseFloat(document.getElementById('exercise').value);
+    const diet     = parseFloat(document.getElementById('diet').value);
+    const alcohol  = parseFloat(document.getElementById('alcohol').value);
+    const sleep    = parseFloat(document.getElementById('sleep').value);
+    const stress   = parseFloat(document.getElementById('stress').value);
+    const social   = parseFloat(document.getElementById('social').value);
+
+    if (!age || age <= 0 || age >= 120) {
+      alert('Please enter a valid age.');
+      return;
+    }
+
+    // Sex adjustment
+    const sexAdj = sex === 'female' ? 2.5 : 0;
+
+    // Total life expectancy
+    const total = baseExp + sexAdj + smoking + exercise + diet + alcohol + sleep + stress + social;
+    const lifeExp = Math.max(age + 1, Math.round(total * 10) / 10);
+    const yearsLeft = Math.max(0, lifeExp - age);
+    const daysLeft  = Math.round(yearsLeft * 365.25);
+    const hoursLeft = daysLeft * 24;
+    const weeksLeft = Math.round(yearsLeft * 52);
+    const weekendsLeft = Math.round(yearsLeft * 52);
+    const summersLeft  = Math.round(yearsLeft);
+    const pctLived  = Math.min(99, (age / lifeExp) * 100);
+
+    // Update big display
+    document.getElementById('lifeExp').textContent   = lifeExp.toFixed(1);
+    document.getElementById('yearsLeft').textContent = yearsLeft.toFixed(1) + ' years remaining';
+    document.getElementById('daysLeft').textContent  = fmtBig(daysLeft);
+    document.getElementById('hoursLeft').textContent = fmtBig(hoursLeft);
+    document.getElementById('weeksLeft').textContent = fmtBig(weekendsLeft);
+    document.getElementById('summersLeft').textContent = summersLeft;
+
+    // Progress bar
+    document.getElementById('progressBar').style.width   = pctLived + '%';
+    document.getElementById('progressBar').textContent   = pctLived.toFixed(0) + '% lived';
+    document.getElementById('progressLabel').textContent = 'Age ' + age + ' (' + pctLived.toFixed(0) + '% lived)';
+    document.getElementById('lifeExpLabel').textContent  = 'Age ' + lifeExp.toFixed(0);
+
+    // Factors
+    const base = baseExp + sexAdj;
+    document.getElementById('f-base').textContent         = base.toFixed(1) + ' yrs';
+    document.getElementById('f-smoking').innerHTML        = fmtFactor(smoking);
+    document.getElementById('f-exercise').innerHTML       = fmtFactor(exercise);
+    document.getElementById('f-diet').innerHTML           = fmtFactor(diet);
+    document.getElementById('f-alcohol').innerHTML        = fmtFactor(alcohol);
+    document.getElementById('f-sleep').innerHTML          = fmtFactor(sleep);
+    document.getElementById('f-stress').innerHTML         = fmtFactor(stress);
+    document.getElementById('f-social').innerHTML         = fmtFactor(social);
+
+    // Countdown
+    document.getElementById('c-years').textContent  = Math.floor(yearsLeft);
+    document.getElementById('c-months').textContent = Math.floor(yearsLeft * 12);
+    document.getElementById('c-days').textContent   = fmtBig(daysLeft);
+
+    // Verdict
+    let verdict = '';
+    if (yearsLeft > 50)
+      verdict = `You have an estimated <strong> years</strong> ahead of you — that's <strong> days</strong> of potential. You're still in the early chapters of your life. The habits you build now will compound over decades.`;
+    else if (yearsLeft > 25)
+      verdict = `With an estimated <strong> years</strong> remaining, you're in the middle of your story. Your lifestyle choices still have a significant impact on both the length and quality of your remaining years.`;
+    else if (yearsLeft > 10)
+      verdict = `You have an estimated <strong> years</strong> ahead. This is a meaningful amount of time — enough to travel, build relationships, and leave a lasting impact. Make them count.`;
+    else
+      verdict = `Every day is precious. You have an estimated <strong> years</strong> remaining. Focus on what matters most to you and the people you love.`;
+
+    document.getElementById('verdictBlock').innerHTML = verdict;
+
+    // Share
+    const tweet = `I just calculated my life expectancy: years old. I have  years (days) left. What about you? 👇`;
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=&url=`;
+
+    document.getElementById('resultPanel').classList.add('visible');
+    document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+</body>
+</html>

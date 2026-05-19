@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procrastination Cost Calculator – What Is Your Procrastination Costing You?</title>
+  <meta name="description" content="Find out how much time and money your procrastination habit is costing you every year. A wake-up call for productivity." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #e53e3e 0%, #ed8936 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 520px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 { font-size: 1.2rem; margin-bottom: 24px; color: #1a1a2e; }
+
+    .input-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+    .input-row { display: flex; gap: 10px; align-items: center; }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus { border-color: #e53e3e; }
+
+    select {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: #e53e3e; }
+
+    /* Slider */
+    .slider-group { margin-bottom: 20px; }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 10px 0 4px;
+      accent-color: #e53e3e;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .slider-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #e53e3e;
+      text-align: center;
+      margin: 4px 0;
+    }
+
+    /* Results */
+    .result-panel { display: none; }
+    .result-panel.visible { display: block; }
+
+    .big-result {
+      text-align: center;
+      padding: 36px 24px;
+      background: linear-gradient(135deg, #e53e3e 0%, #ed8936 100%);
+      border-radius: 16px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .big-result .label { font-size: 14px; opacity: 0.85; margin-bottom: 8px; }
+    .big-result .amount { font-size: 3.8rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+    .big-result .unit { font-size: 1rem; opacity: 0.85; margin-bottom: 8px; }
+    .big-result .sublabel { font-size: 14px; opacity: 0.75; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: #fff5f5;
+      border: 2px solid #fed7d7;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .stat-box .value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #e53e3e;
+      margin-bottom: 4px;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* What you could do instead */
+    .instead-block {
+      background: #f0fff4;
+      border: 2px solid #9ae6b4;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .instead-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #276749;
+      margin-bottom: 16px;
+    }
+
+    .instead-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #c6f6d5;
+      font-size: 14px;
+    }
+
+    .instead-row:last-child { border-bottom: none; }
+    .instead-row .i-icon { font-size: 1.2rem; min-width: 24px; }
+    .instead-row .i-text { color: #444; line-height: 1.5; }
+    .instead-row .i-text strong { color: #276749; }
+
+    /* Yearly timeline */
+    .timeline-block {
+      background: #fffbf0;
+      border: 2px solid #fbd38d;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .timeline-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #744210;
+      margin-bottom: 16px;
+    }
+
+    .timeline-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #fbd38d;
+      font-size: 14px;
+    }
+
+    .timeline-row:last-child { border-bottom: none; }
+    .timeline-row .t-label { color: #555; }
+    .timeline-row .t-value { font-weight: 700; color: #744210; }
+
+    .verdict-block {
+      border-left: 4px solid #e53e3e;
+      background: #fff5f5;
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    .verdict-block strong { color: #e53e3e; }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section { line-height: 1.8; color: #555; }
+
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #e53e3e; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+      .big-result .amount { font-size: 2.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>Procrastination Cost Calculator</h1>
+  <p>How much time and money does your procrastination habit actually cost you every single year?</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>😬 Tell Us About Your Procrastination</h2>
+
+    <div class="input-group">
+      <label>Your Annual Salary (USD)</label>
+      <div class="input-row">
+        <input type="number" id="salary" placeholder="e.g. 60000" min="0" oninput="calculate()" />
+      </div>
+      <div class="hint">Used to calculate the dollar value of your lost time</div>
+    </div>
+
+    <div class="input-group">
+      <label>Hours Worked Per Day</label>
+      <input type="number" id="hoursPerDay" value="8" min="1" max="24"
+             oninput="calculate()" style="max-width:160px;" />
+    </div>
+
+    <div class="slider-group">
+      <label>How many hours per day do you spend procrastinating?</label>
+      <div class="slider-value" id="procHoursDisplay">2 hours/day</div>
+      <input type="range" id="procHours" min="0.5" max="8" step="0.5" value="2"
+             oninput="updateSlider(); calculate();" />
+      <div class="slider-labels">
+        <span>30 min</span>
+        <span>4 hours</span>
+        <span>8 hours</span>
+      </div>
+    </div>
+
+    <div class="slider-group">
+      <label>How many days per week does this happen?</label>
+      <div class="slider-value" id="procDaysDisplay">5 days/week</div>
+      <input type="range" id="procDays" min="1" max="7" step="1" value="5"
+             oninput="updateSlider(); calculate();" />
+      <div class="slider-labels">
+        <span>1 day</span>
+        <span>4 days</span>
+        <span>7 days</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>How long have you had this habit?</label>
+      <div class="input-row">
+        <input type="number" id="years" placeholder="e.g. 5" min="0" oninput="calculate()" />
+        <select id="yearsUnit" onchange="calculate()">
+          <option value="1">Years</option>
+          <option value="0.083">Months</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="result-panel" id="resultPanel">
+
+      <div class="big-result">
+        <div class="label">Money lost to procrastination this year</div>
+        <div class="amount" id="yearlyLoss">$0</div>
+        <div class="unit">per year in lost productivity</div>
+        <div class="sublabel" id="lifetimeLoss">$0 lost over your lifetime so far</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="value" id="hoursPerYear">—</div>
+          <div class="label">Hours Lost Per Year</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="daysPerYear">—</div>
+          <div class="label">Full Days Lost Per Year</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="lossPerDay">—</div>
+          <div class="label">Lost Per Day</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="lossPerHour">—</div>
+          <div class="label">Lost Per Hour of Procrastination</div>
+        </div>
+      </div>
+
+      <!-- What you could do instead -->
+      <div class="instead-block">
+        <h3>✅ What You Could Do With That Time Instead</h3>
+        <div class="instead-row">
+          <span class="i-icon">📚</span>
+          <span class="i-text">Read <strong id="books">—</strong> books per year (at 5 hrs/book)</span>
+        </div>
+        <div class="instead-row">
+          <span class="i-icon">🎓</span>
+          <span class="i-text">Complete <strong id="courses">—</strong> online courses per year (at 20 hrs/course)</span>
+        </div>
+        <div class="instead-row">
+          <span class="i-icon">🏃</span>
+          <span class="i-text">Work out <strong id="workouts">—</strong> times per year (at 1 hr/session)</span>
+        </div>
+        <div class="instead-row">
+          <span class="i-icon">💰</span>
+          <span class="i-text">Invest <strong id="invested">—</strong> which could grow to <strong id="investedGrown">—</strong> in 10 years</span>
+        </div>
+        <div class="instead-row">
+          <span class="i-icon">✈️</span>
+          <span class="i-text">Fund <strong id="trips">—</strong> weekend getaways per year (at $500/trip)</span>
+        </div>
+      </div>
+
+      <!-- Yearly timeline -->
+      <div class="timeline-block">
+        <h3>📅 The Real Cost Over Time</h3>
+        <div class="timeline-row">
+          <span class="t-label">Lost this week</span>
+          <span class="t-value" id="lossWeek">—</span>
+        </div>
+        <div class="timeline-row">
+          <span class="t-label">Lost this month</span>
+          <span class="t-value" id="lossMonth">—</span>
+        </div>
+        <div class="timeline-row">
+          <span class="t-label">Lost this year</span>
+          <span class="t-value" id="lossYear">—</span>
+        </div>
+        <div class="timeline-row">
+          <span class="t-label">Lost over 5 years</span>
+          <span class="t-value" id="loss5yr">—</span>
+        </div>
+        <div class="timeline-row">
+          <span class="t-label">Lost over 10 years</span>
+          <span class="t-value" id="loss10yr">—</span>
+        </div>
+        <div class="timeline-row">
+          <span class="t-label">Total lost so far (your habit age)</span>
+          <span class="t-value" id="lossLifetime">—</span>
+        </div>
+      </div>
+
+      <div class="verdict-block" id="verdictBlock"></div>
+
+      <a class="share-btn" id="shareBtn" href="#" target="_blank">
+        🐦 Share My Result on Twitter
+      </a>
+
+    </div>
+  </div>
+
+  <div class="ad-placeholder" id="ad-placeholder">Advertisement</div>
+
+  <div class="card article-section">
+    <h3>The Real Cost of Procrastination</h3>
+    <p>Procrastination isn't just a bad habit — it has a measurable financial and personal cost. When you delay tasks during working hours, you're effectively giving away a portion of your salary without getting anything in return. For someone earning $60,000 a year who procrastinates 2 hours per day, that's over $15,000 in lost productivity annually.</p>
+
+    <h3>Why Do We Procrastinate?</h3>
+    <p>Research shows procrastination is less about laziness and more about emotional regulation. We avoid tasks that make us feel anxious, bored, or overwhelmed. The brain seeks short-term relief by switching to something more immediately rewarding — social media, YouTube, or just daydreaming. Understanding this helps us address the root cause rather than just blaming ourselves.</p>
+
+    <h3>The Compound Effect of Wasted Time</h3>
+    <p>Like compound interest, the cost of procrastination compounds over time. An hour lost today isn't just one hour — it's the skill you didn't build, the project you didn't finish, the opportunity you missed. Over a decade, consistent procrastination can mean the difference between where you are and where you could have been.</p>
+
+    <h3>How to Break the Procrastination Cycle</h3>
+    <p>The most effective techniques include time-blocking (scheduling specific tasks in your calendar), the Pomodoro Technique (25 minutes of focused work followed by a 5-minute break), and "eating the frog" (tackling your most dreaded task first thing in the morning). Reducing decision fatigue by planning your day the night before also helps significantly.</p>
+
+    <h3>Procrastination vs. Strategic Delay</h3>
+    <p>Not all delay is procrastination. Sometimes waiting for more information or better timing is a smart strategy. The difference is intentionality — if you're consciously choosing to delay for a good reason, that's strategic. If you're avoiding something because it makes you uncomfortable, that's procrastination.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+  <p style="margin-top:10px; font-size:12px; color:#718096;">
+    Calculations are based on your stated hourly rate and procrastination hours. Results are illustrative estimates for motivational purposes only.
+  </p>
+</footer>
+
+<script>
+  function updateSlider() {
+    const h = document.getElementById('procHours').value;
+    const d = document.getElementById('procDays').value;
+    document.getElementById('procHoursDisplay').textContent = h + ' hours/day';
+    document.getElementById('procDaysDisplay').textContent  = d + ' days/week';
+  }
+
+  function fmt(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2) + 'M';
+    if (n >= 1000)    return '$' + Math.round(n).toLocaleString();
+    if (n >= 1)       return '$' + n.toFixed(2);
+    return '$' + n.toFixed(2);
+  }
+
+  function fmtHrs(n) {
+    if (n >= 1000) return Math.round(n).toLocaleString() + ' hrs';
+    return n.toFixed(0) + ' hrs';
+  }
+
+  function compoundGrowth(principal, years, rate) {
+    return principal * Math.pow(1 + rate / 100, years);
+  }
+
+  function calculate() {
+    const salary     = parseFloat(document.getElementById('salary').value);
+    const hoursDay   = parseFloat(document.getElementById('hoursPerDay').value) || 8;
+    const procHours  = parseFloat(document.getElementById('procHours').value);
+    const procDays   = parseFloat(document.getElementById('procDays').value);
+    const yearsVal   = parseFloat(document.getElementById('years').value) || 0;
+    const yearsUnit  = parseFloat(document.getElementById('yearsUnit').value);
+    const habitYears = yearsVal * yearsUnit;
+
+    if (!salary || salary <= 0) {
+      document.getElementById('resultPanel').classList.remove('visible');
+      return;
+    }
+
+    const hourlyRate     = salary / (52 * 5 * hoursDay);
+    const procHrsPerWeek = procHours * procDays;
+    const procHrsPerYear = procHrsPerWeek * 52;
+    const lossPerYear    = procHrsPerYear * hourlyRate;
+    const lossPerDay     = procHours * procDays / 7 * hourlyRate;
+    const lossPerHour    = hourlyRate;
+    const lossLifetime   = lossPerYear * habitYears;
+
+    // Update big display
+    document.getElementById('yearlyLoss').textContent  = fmt(lossPerYear);
+    document.getElementById('lifetimeLoss').textContent =
+      habitYears > 0
+        ? fmt(lossLifetime) + ' lost over ' + yearsVal + (yearsUnit === 1 ? ' years' : ' months') + ' so far'
+        : 'Enter habit age to see lifetime loss';
+
+    // Stats
+    document.getElementById('hoursPerYear').textContent = fmtHrs(procHrsPerYear);
+    document.getElementById('daysPerYear').textContent  = (procHrsPerYear / 24).toFixed(1) + ' days';
+    document.getElementById('lossPerDay').textContent   = fmt(lossPerDay);
+    document.getElementById('lossPerHour').textContent  = fmt(lossPerHour);
+
+    // Instead block
+    document.getElementById('books').textContent       = Math.round(procHrsPerYear / 5);
+    document.getElementById('courses').textContent     = Math.round(procHrsPerYear / 20);
+    document.getElementById('workouts').textContent    = Math.round(procHrsPerYear);
+    document.getElementById('invested').textContent    = fmt(lossPerYear);
+    document.getElementById('investedGrown').textContent = fmt(compoundGrowth(lossPerYear, 10, 10));
+    document.getElementById('trips').textContent       = Math.floor(lossPerYear / 500);
+
+    // Timeline
+    document.getElementById('lossWeek').textContent    = fmt(lossPerYear / 52);
+    document.getElementById('lossMonth').textContent   = fmt(lossPerYear / 12);
+    document.getElementById('lossYear').textContent    = fmt(lossPerYear);
+    document.getElementById('loss5yr').textContent     = fmt(lossPerYear * 5);
+    document.getElementById('loss10yr').textContent    = fmt(lossPerYear * 10);
+    document.getElementById('lossLifetime').textContent =
+      habitYears > 0 ? fmt(lossLifetime) : '— (enter habit age above)';
+
+    // Verdict
+    let verdict = '';
+    if (lossPerYear < 5000)
+      verdict = `Your procrastination costs you roughly <strong></strong> per year — about <strong></strong> per day. While relatively modest, over 10 years that's still <strong></strong> in lost productivity. Small habits compound.`;
+    else if (lossPerYear < 15000)
+      verdict = `You're losing <strong></strong> per year to procrastination — that's <strong></strong> per week. Over 10 years, this habit will cost you <strong></strong>. That's a car, a down payment, or years of investment growth.`;
+    else
+      verdict = `Your procrastination is costing you a staggering <strong></strong> per year — <strong></strong> per day. Over 10 years that's <strong></strong>. This single habit may be the biggest financial leak in your life right now.`;
+
+    document.getElementById('verdictBlock').innerHTML = verdict;
+
+    // Share
+    const tweet = `My procrastination habit costs me /year in lost productivity 😱 That's  hours of wasted time annually. What's YOUR procrastination costing you? 👇`;
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=&url=`;
+
+    document.getElementById('resultPanel').classList.add('visible');
+  }
+
+  // Init sliders
+  updateSlider();
+</script>
+
+</body>
+</html>

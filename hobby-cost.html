@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hobby Cost Calculator – What Has Your Hobby Really Cost You?</title>
+  <meta name="description" content="Calculate the true total cost of your hobby over the years, and see what that money could be worth today if invested instead." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 520px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 { font-size: 1.2rem; margin-bottom: 24px; color: #1a1a2e; }
+
+    .input-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 4px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus { border-color: #f5576c; }
+
+    .quick-hobbies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .quick-hobbies span {
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin-right: 4px;
+    }
+
+    .tag {
+      background: #fff0f3;
+      border: 2px solid #ffd6dd;
+      color: #f5576c;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 500;
+    }
+
+    .tag:hover {
+      background: #f5576c;
+      color: white;
+      border-color: #f5576c;
+    }
+
+    /* Results */
+    .result-panel { display: none; margin-top: 8px; }
+    .result-panel.visible { display: block; }
+
+    .big-result {
+      text-align: center;
+      padding: 32px 24px;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-radius: 16px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .big-result .label {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+
+    .big-result .amount {
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .big-result .sublabel {
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: #fff8f9;
+      border: 2px solid #ffd6dd;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .stat-box .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #f5576c;
+      margin-bottom: 4px;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* Investment comparison */
+    .invest-block {
+      background: #f0fff4;
+      border: 2px solid #9ae6b4;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .invest-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #276749;
+      margin-bottom: 16px;
+    }
+
+    .invest-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #c6f6d5;
+      font-size: 14px;
+    }
+
+    .invest-row:last-child { border-bottom: none; }
+
+    .invest-row .inv-label { color: #555; }
+
+    .invest-row .inv-value {
+      font-weight: 700;
+      color: #276749;
+      font-size: 15px;
+    }
+
+    .verdict-block {
+      border-left: 4px solid #f5576c;
+      background: #fff5f7;
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    .verdict-block strong { color: #f5576c; }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section { line-height: 1.8; color: #555; }
+
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #f5576c; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+      .big-result .amount { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>Hobby Cost Calculator</h1>
+  <p>Find out the true total cost of your hobby — and what that money could be worth if you'd invested it instead.</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>🎯 Tell Us About Your Hobby</h2>
+
+    <div class="input-group">
+      <label>Hobby Name</label>
+      <input type="text" id="hobbyName" placeholder="e.g. Gaming, Golf, Photography..." oninput="calculate()" />
+      <div class="hint">Pick one below or type your own</div>
+    </div>
+
+    <div class="quick-hobbies">
+      <span>Quick pick:</span>
+      <button class="tag" onclick="setHobby('Gaming', 80, 5)">🎮 Gaming</button>
+      <button class="tag" onclick="setHobby('Golf', 200, 10)">⛳ Golf</button>
+      <button class="tag" onclick="setHobby('Photography', 150, 7)">📷 Photography</button>
+      <button class="tag" onclick="setHobby('Gym & Fitness', 60, 3)">💪 Gym</button>
+      <button class="tag" onclick="setHobby('Cycling', 120, 4)">🚴 Cycling</button>
+      <button class="tag" onclick="setHobby('Reading', 30, 6)">📚 Reading</button>
+      <button class="tag" onclick="setHobby('Cooking', 200, 5)">🍳 Cooking</button>
+      <button class="tag" onclick="setHobby('Travel', 500, 8)">✈️ Travel</button>
+    </div>
+
+    <div class="input-group">
+      <label>Monthly Spending on This Hobby (USD)</label>
+      <input type="number" id="monthlySpend" placeholder="e.g. 100" min="0" oninput="calculate()" />
+    </div>
+
+    <div class="input-group">
+      <label>How Many Years Have You Done This Hobby?</label>
+      <input type="number" id="years" placeholder="e.g. 5" min="0" max="80" oninput="calculate()" />
+    </div>
+
+    <div class="input-group">
+      <label>Expected Annual Investment Return (%)</label>
+      <input type="number" id="returnRate" value="10" min="1" max="30" oninput="calculate()" />
+      <div class="hint">S&P 500 historical average is ~10% per year</div>
+    </div>
+
+    <!-- Results -->
+    <div class="result-panel" id="resultPanel">
+
+      <div class="big-result">
+        <div class="label">Total spent on <span id="hobbyLabel">your hobby</span></div>
+        <div class="amount" id="totalSpent">$0</div>
+        <div class="sublabel">over <span id="yearsLabel">0</span> years</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="value" id="perDay">—</div>
+          <div class="label">Average Per Day</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="perYear">—</div>
+          <div class="label">Per Year</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="totalHours">—</div>
+          <div class="label">Est. Hours Spent*</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="investValue">—</div>
+          <div class="label">If Invested Today</div>
+        </div>
+      </div>
+
+      <div class="invest-block">
+        <h3>📈 What If You'd Invested That Money Instead?</h3>
+        <div class="invest-row">
+          <span class="inv-label">Total cash spent</span>
+          <span class="inv-value" id="inv-spent">—</span>
+        </div>
+        <div class="invest-row">
+          <span class="inv-label">If invested in S&P 500 (~10%/yr)</span>
+          <span class="inv-value" id="inv-sp500">—</span>
+        </div>
+        <div class="invest-row">
+          <span class="inv-label">At your chosen return rate</span>
+          <span class="inv-value" id="inv-custom">—</span>
+        </div>
+        <div class="invest-row">
+          <span class="inv-label">Opportunity cost (gain foregone)</span>
+          <span class="inv-value" id="inv-opportunity">—</span>
+        </div>
+      </div>
+
+      <div class="verdict-block" id="verdictBlock"></div>
+
+      <a class="share-btn" id="shareBtn" href="#" target="_blank">
+        🐦 Share My Result on Twitter
+      </a>
+
+    </div>
+  </div>
+
+  <div class="ad-placeholder" id="ad-placeholder">Advertisement</div>
+
+  <div class="card article-section">
+    <h3>The Real Price of Your Passion</h3>
+    <p>Hobbies enrich our lives — but they also have a real financial cost that's easy to underestimate when you're paying month by month. A $100/month hobby doesn't feel like much, but over 10 years that's $12,000 in cash, and potentially $19,000+ in lost investment growth.</p>
+
+    <h3>How We Calculate the Investment Comparison</h3>
+    <p>We use compound interest to calculate what your hobby spending could have grown to if invested instead. Each month's spending is treated as a contribution to an investment account, compounded annually at your chosen return rate. The S&P 500 has historically returned around 10% per year before inflation.</p>
+
+    <h3>Does This Mean You Should Quit Your Hobby?</h3>
+    <p>Absolutely not. The point of this calculator isn't to make you feel guilty — it's to make the cost visible. Joy, stress relief, social connection, and personal growth are all real returns on investment that don't show up in a spreadsheet. Knowing the true cost helps you make intentional choices rather than spending on autopilot.</p>
+
+    <h3>The Most Expensive Hobbies</h3>
+    <p>Golf, aviation, sailing, and car collecting regularly top lists of the most expensive hobbies, with enthusiasts spending tens of thousands per year. But even "cheap" hobbies like reading or gaming can add up to surprising totals over a decade of consistent spending.</p>
+
+    <h3>How to Spend on Hobbies More Intentionally</h3>
+    <p>Consider setting a monthly hobby budget and tracking it separately from other expenses. Some hobbyists find ways to offset costs — selling photography work, coaching others, or buying and reselling gear. The goal is to get maximum joy per dollar, not to minimize spending at all costs.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+  <p style="margin-top:10px; font-size:12px; color:#718096;">
+    Investment projections are for illustrative purposes only and do not constitute financial advice. Past market performance does not guarantee future results.
+  </p>
+</footer>
+
+<script>
+  function setHobby(name, monthly, years) {
+    document.getElementById('hobbyName').value   = name;
+    document.getElementById('monthlySpend').value = monthly;
+    document.getElementById('years').value        = years;
+    calculate();
+  }
+
+  function fmt(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2) + 'M';
+    if (n >= 1000)    return '$' + Math.round(n).toLocaleString();
+    return '$' + n.toFixed(0);
+  }
+
+  function compoundGrowth(monthlyContrib, years, annualRate) {
+    const monthlyRate = annualRate / 100 / 12;
+    const months = years * 12;
+    if (monthlyRate === 0) return monthlyContrib * months;
+    return monthlyContrib * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+  }
+
+  function calculate() {
+    const hobby    = document.getElementById('hobbyName').value || 'your hobby';
+    const monthly  = parseFloat(document.getElementById('monthlySpend').value);
+    const years    = parseFloat(document.getElementById('years').value);
+    const rate     = parseFloat(document.getElementById('returnRate').value) || 10;
+
+    if (!monthly || !years || monthly <= 0 || years <= 0) {
+      document.getElementById('resultPanel').classList.remove('visible');
+      return;
+    }
+
+    const totalSpent   = monthly * 12 * years;
+    const perDay       = totalSpent / (years * 365);
+    const perYear      = monthly * 12;
+    const estHours     = years * 52 * 5; // ~5 hrs/week estimate
+    const sp500Value   = compoundGrowth(monthly, years, 10);
+    const customValue  = compoundGrowth(monthly, years, rate);
+    const opportunity  = customValue - totalSpent;
+
+    // Update UI
+    document.getElementById('hobbyLabel').textContent  = hobby;
+    document.getElementById('yearsLabel').textContent  = years + (years === 1 ? ' year' : ' years');
+    document.getElementById('totalSpent').textContent  = fmt(totalSpent);
+    document.getElementById('perDay').textContent      = '$' + perDay.toFixed(2);
+    document.getElementById('perYear').textContent     = fmt(perYear);
+    document.getElementById('totalHours').textContent  = estHours.toLocaleString() + 'h';
+    document.getElementById('investValue').textContent = fmt(customValue);
+
+    document.getElementById('inv-spent').textContent      = fmt(totalSpent);
+    document.getElementById('inv-sp500').textContent      = fmt(sp500Value);
+    document.getElementById('inv-custom').textContent     = fmt(customValue);
+    document.getElementById('inv-opportunity').textContent = fmt(opportunity);
+
+    // Verdict
+    const ratio = customValue / totalSpent;
+    let verdict = '';
+    if (ratio > 3)
+      verdict = `Wow — your <strong>${hobby}</strong> hobby has cost <strong>${fmt(totalSpent)}</strong> over ${years} years. If that same money had been invested at ${rate}% annually, it would be worth <strong>${fmt(customValue)}</strong> today. That's an opportunity cost of <strong>${fmt(opportunity)}</strong>. Worth every penny? Only you can decide.`;
+    else
+      verdict = `Your <strong>${hobby}</strong> hobby has cost <strong>${fmt(totalSpent)}</strong> over ${years} years. Invested at ${rate}% annually, it could have grown to <strong>${fmt(customValue)}</strong>. Remember — joy and experience have value too. This is just the financial picture.`;
+
+    document.getElementById('verdictBlock').innerHTML = verdict;
+
+    // Share
+    const tweet = `My ${hobby} hobby has cost me ${fmt(totalSpent)} over ${years} years 😅 If I'd invested it instead, I'd have ${fmt(customValue)} today. What's YOUR hobby costing you? 👇`;
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(window.location.href)}`;
+
+    document.getElementById('resultPanel').classList.add('visible');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Is Your Time Worth? | Free Time Value Calculator</title>
+  <meta name="description" content="Find out how much your time is worth per minute, hour, and day. Calculate the real cost of everyday activities based on your salary." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 24px;
+      color: #1a1a2e;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #667eea;
+    }
+
+    select {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: #667eea; }
+
+    .results {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .results.visible { display: grid; }
+
+    .result-box {
+      background: #f8f9ff;
+      border: 2px solid #e8eaff;
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .result-box .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #667eea;
+      margin-bottom: 4px;
+    }
+
+    .result-box .label {
+      font-size: 12px;
+      color: #888;
+      font-weight: 500;
+    }
+
+    .divider {
+      border: none;
+      border-top: 2px dashed #e2e8f0;
+      margin: 28px 0;
+    }
+
+    .activity-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #1a1a2e;
+    }
+
+    .activity-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .activity-row span {
+      font-size: 14px;
+      color: #555;
+      min-width: 160px;
+    }
+
+    .activity-row input {
+      width: 80px;
+      padding: 8px 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .activity-row input:focus { border-color: #667eea; }
+
+    .activity-cost {
+      font-weight: 700;
+      color: #e53e3e;
+      font-size: 14px;
+      min-width: 80px;
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section {
+      line-height: 1.8;
+      color: #555;
+    }
+
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #667eea; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>What Is Your Time Worth?</h1>
+  <p>Find out the real dollar value of every minute you spend — and what everyday activities are actually costing you.</p>
+</div>
+
+<div class="container">
+
+  <!-- Calculator Card -->
+  <div class="card">
+    <h2>💰 Enter Your Income</h2>
+
+    <div class="input-group">
+      <label>Your Income Amount</label>
+      <div class="input-row">
+        <input type="number" id="incomeAmount" placeholder="e.g. 60000" min="0" oninput="calculate()" />
+        <select id="incomeType" onchange="calculate()">
+          <option value="yearly">Per Year</option>
+          <option value="monthly">Per Month</option>
+          <option value="weekly">Per Week</option>
+          <option value="hourly">Per Hour</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Hours Worked Per Week</label>
+      <input type="number" id="hoursPerWeek" value="40" min="1" max="168" oninput="calculate()" style="max-width:160px;" />
+    </div>
+
+    <div class="results" id="results">
+      <div class="result-box">
+        <div class="value" id="perMinute">—</div>
+        <div class="label">Per Minute</div>
+      </div>
+      <div class="result-box">
+        <div class="value" id="perHour">—</div>
+        <div class="label">Per Hour</div>
+      </div>
+      <div class="result-box">
+        <div class="value" id="perDay">—</div>
+        <div class="label">Per Day</div>
+      </div>
+      <div class="result-box">
+        <div class="value" id="perWeek">—</div>
+        <div class="label">Per Week</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Cost Card -->
+  <div class="card" id="activityCard" style="display:none;">
+    <div class="activity-section">
+      <h3>⚡ What Are These Activities Costing You?</h3>
+
+      <div class="activity-row">
+        <span>📱 Scrolling social media</span>
+        <input type="number" id="act1" value="30" min="0" oninput="calcActivities()" /> mins
+        <span class="activity-cost" id="cost1">—</span>
+      </div>
+      <div class="activity-row">
+        <span>📺 Watching Netflix</span>
+        <input type="number" id="act2" value="120" min="0" oninput="calcActivities()" /> mins
+        <span class="activity-cost" id="cost2">—</span>
+      </div>
+      <div class="activity-row">
+        <span>🚗 Daily commute</span>
+        <input type="number" id="act3" value="60" min="0" oninput="calcActivities()" /> mins
+        <span class="activity-cost" id="cost3">—</span>
+      </div>
+      <div class="activity-row">
+        <span>📧 Checking emails</span>
+        <input type="number" id="act4" value="45" min="0" oninput="calcActivities()" /> mins
+        <span class="activity-cost" id="cost4">—</span>
+      </div>
+      <div class="activity-row">
+        <span>😴 Oversleeping</span>
+        <input type="number" id="act5" value="60" min="0" oninput="calcActivities()" /> mins
+        <span class="activity-cost" id="cost5">—</span>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <a class="share-btn" id="shareBtn" href="#" target="_blank">
+      🐦 Share My Result on Twitter
+    </a>
+  </div>
+
+  <!-- Ad Placeholder -->
+  <div class="ad-placeholder" id="ad-placeholder">
+    Advertisement
+  </div>
+
+  <!-- Article Section -->
+  <div class="card article-section">
+    <h3>Why Knowing Your Time's Value Changes Everything</h3>
+    <p>Most people think about money in terms of what they earn, but rarely consider the true cost of how they spend their time. When you calculate your hourly rate, every decision — from watching TV to commuting — takes on a new dimension.</p>
+
+    <h3>How We Calculate Your Time Value</h3>
+    <p>We take your income and divide it by the total number of working hours in a year. For a standard 40-hour work week, that's approximately 2,080 hours per year. This gives you a baseline hourly rate, which we then break down into daily, per-minute, and per-second values.</p>
+
+    <h3>The Hidden Cost of "Free" Time</h3>
+    <p>Time is the one resource you can never get back. A 30-minute scroll through social media might feel free, but for someone earning $60,000 a year, that's nearly $15 of their productive potential gone. Over a year, that same habit costs over $5,400 in time value.</p>
+
+    <h3>How to Use This Calculator</h3>
+    <p>Enter your annual, monthly, weekly, or hourly income and adjust the hours you work per week. The calculator instantly shows your time value at every scale. Then use the activity section below to see exactly what your daily habits are costing you in real dollar terms.</p>
+
+    <h3>Time Value vs. Opportunity Cost</h3>
+    <p>Economists call this "opportunity cost" — the value of what you give up when you choose one activity over another. By making your time value concrete and visible, this calculator helps you make more intentional choices about where your hours actually go.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+</footer>
+
+<script>
+  let hourlyRate = 0;
+
+  function fmt(n) {
+    if (n >= 100) return '$' + Math.round(n).toLocaleString();
+    if (n >= 1) return '$' + n.toFixed(2);
+    return '$' + n.toFixed(4);
+  }
+
+  function calculate() {
+    const amount = parseFloat(document.getElementById('incomeAmount').value);
+    const type = document.getElementById('incomeType').value;
+    const hours = parseFloat(document.getElementById('hoursPerWeek').value) || 40;
+
+    if (!amount || amount <= 0) {
+      document.getElementById('results').classList.remove('visible');
+      document.getElementById('activityCard').style.display = 'none';
+      return;
+    }
+
+    const weeksPerYear = 52;
+    let yearlyIncome;
+
+    if (type === 'yearly')  yearlyIncome = amount;
+    if (type === 'monthly') yearlyIncome = amount * 12;
+    if (type === 'weekly')  yearlyIncome = amount * weeksPerYear;
+    if (type === 'hourly')  yearlyIncome = amount * hours * weeksPerYear;
+
+    const totalHours = hours * weeksPerYear;
+    hourlyRate = yearlyIncome / totalHours;
+
+    const perMinute = hourlyRate / 60;
+    const perDay    = hourlyRate * hours / 5;
+    const perWeek   = hourlyRate * hours;
+
+    document.getElementById('perMinute').textContent = fmt(perMinute);
+    document.getElementById('perHour').textContent   = fmt(hourlyRate);
+    document.getElementById('perDay').textContent    = fmt(perDay);
+    document.getElementById('perWeek').textContent   = fmt(perWeek);
+
+    document.getElementById('results').classList.add('visible');
+    document.getElementById('activityCard').style.display = 'block';
+
+    calcActivities();
+    updateShareLink();
+  }
+
+  function calcActivities() {
+    if (hourlyRate === 0) return;
+    const perMin = hourlyRate / 60;
+    for (let i = 1; i <= 5; i++) {
+      const mins = parseFloat(document.getElementById('act' + i).value) || 0;
+      document.getElementById('cost' + i).textContent = fmt(mins * perMin);
+    }
+    updateShareLink();
+  }
+
+  function updateShareLink() {
+    const perMin = fmt(hourlyRate / 60);
+    const perHour = fmt(hourlyRate);
+    const social = document.getElementById('act1').value || 30;
+    const socialCost = fmt((parseFloat(social) || 0) * hourlyRate / 60);
+    const text = `My time is worth ${perHour}/hour (${perMin}/min). That ${social}-min social media scroll just cost me ${socialCost}. Find out what YOUR time is worth 👇`;
+    const url = encodeURIComponent(window.location.href);
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${url}`;
+  }
+</script>
+
+</body>
+</html>

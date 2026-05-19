@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbon Footprint Calculator – Find Your Environmental Impact</title>
+  <meta name="description" content="Calculate your annual carbon footprint based on your travel, diet, and home energy use. See how you compare to the global average." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 520px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .input-group { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus { border-color: #71b280; }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: #71b280; }
+
+    .calc-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .calc-btn:hover { opacity: 0.9; }
+
+    /* Results */
+    .result-panel { display: none; margin-top: 8px; }
+    .result-panel.visible { display: block; }
+
+    .big-result {
+      text-align: center;
+      padding: 32px 24px;
+      border-radius: 16px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .big-result .label { font-size: 14px; opacity: 0.9; margin-bottom: 8px; }
+    .big-result .amount { font-size: 3.5rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+    .big-result .unit { font-size: 1.2rem; opacity: 0.85; margin-bottom: 8px; }
+    .big-result .sublabel { font-size: 14px; opacity: 0.85; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      border: 2px solid;
+    }
+
+    .stat-box .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* Breakdown bars */
+    .breakdown { margin-bottom: 20px; }
+
+    .breakdown h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+
+    .bar-item { margin-bottom: 14px; }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .bar-header .bar-name { color: #555; font-weight: 600; }
+    .bar-header .bar-val { color: #134e5e; font-weight: 700; }
+
+    .bar-track {
+      background: #e2e8f0;
+      border-radius: 50px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #134e5e, #71b280);
+      transition: width 0.8s ease;
+    }
+
+    /* Comparison */
+    .compare-block {
+      background: #f0fff4;
+      border: 2px solid #9ae6b4;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .compare-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #276749;
+      margin-bottom: 16px;
+    }
+
+    .compare-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #c6f6d5;
+      font-size: 14px;
+    }
+
+    .compare-row:last-child { border-bottom: none; }
+    .compare-row .c-label { color: #555; }
+    .compare-row .c-value { font-weight: 700; color: #276749; }
+    .compare-row .c-yours { font-weight: 700; color: #134e5e; }
+
+    .verdict-block {
+      border-left: 4px solid #71b280;
+      background: #f0fff4;
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    .verdict-block strong { color: #134e5e; }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section { line-height: 1.8; color: #555; }
+
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #71b280; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+      .big-result .amount { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>🌍 Carbon Footprint Calculator</h1>
+  <p>Find out how much CO₂ your lifestyle produces each year — and how you compare to the global average.</p>
+</div>
+
+<div class="container">
+
+  <!-- Transport -->
+  <div class="card">
+    <h2>🚗 Transport</h2>
+
+    <div class="input-group">
+      <label>Miles driven by car per week</label>
+      <input type="number" id="carMiles" placeholder="e.g. 100" min="0" value="0" />
+      <div class="hint">Leave as 0 if you don't drive</div>
+    </div>
+
+    <div class="input-group">
+      <label>Car fuel type</label>
+      <select id="carType">
+        <option value="0.404">Gasoline / Petrol</option>
+        <option value="0.295">Diesel</option>
+        <option value="0.1">Electric (grid average)</option>
+        <option value="0">I don't drive</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Short-haul flights per year (under 3 hours)</label>
+      <input type="number" id="shortFlights" placeholder="e.g. 2" min="0" value="0" />
+    </div>
+
+    <div class="input-group">
+      <label>Long-haul flights per year (over 3 hours)</label>
+      <input type="number" id="longFlights" placeholder="e.g. 1" min="0" value="0" />
+    </div>
+  </div>
+
+  <!-- Home -->
+  <div class="card">
+    <h2>🏠 Home Energy</h2>
+
+    <div class="input-group">
+      <label>Monthly electricity bill (USD)</label>
+      <input type="number" id="electricBill" placeholder="e.g. 80" min="0" value="0" />
+    </div>
+
+    <div class="input-group">
+      <label>Home heating type</label>
+      <select id="heatingType">
+        <option value="1.5">Natural Gas</option>
+        <option value="2.5">Oil / Heating Oil</option>
+        <option value="0.5">Electric Heat Pump</option>
+        <option value="0">No heating / Solar</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Number of people in your household</label>
+      <input type="number" id="household" placeholder="e.g. 2" min="1" value="1" />
+      <div class="hint">Home emissions will be split per person</div>
+    </div>
+  </div>
+
+  <!-- Diet -->
+  <div class="card">
+    <h2>🍽️ Diet</h2>
+
+    <div class="input-group">
+      <label>Your diet type</label>
+      <select id="dietType">
+        <option value="3.3">Heavy meat eater (daily)</option>
+        <option value="2.5">Average meat eater</option>
+        <option value="1.9">Low meat / pescatarian</option>
+        <option value="1.5">Vegetarian</option>
+        <option value="1.1">Vegan</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Food waste level</label>
+      <select id="foodWaste">
+        <option value="0.3">High (throw away a lot)</option>
+        <option value="0.15">Average</option>
+        <option value="0.05">Low (minimal waste)</option>
+      </select>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">
+      🌿 Calculate My Carbon Footprint
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div class="result-panel" id="resultPanel">
+
+    <div class="card">
+      <div class="big-result" id="bigResult">
+        <div class="label">Your estimated annual carbon footprint</div>
+        <div class="amount" id="totalTons">0</div>
+        <div class="unit">tonnes of CO₂e per year</div>
+        <div class="sublabel" id="resultBadge"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box" style="background:#fff8f0; border-color:#fbd38d;">
+          <div class="value" style="color:#c05621;" id="transportTons">—</div>
+          <div class="label">Transport</div>
+        </div>
+        <div class="stat-box" style="background:#f0f4ff; border-color:#bee3f8;">
+          <div class="value" style="color:#2b6cb0;" id="homeTons">—</div>
+          <div class="label">Home Energy</div>
+        </div>
+        <div class="stat-box" style="background:#f0fff4; border-color:#9ae6b4;">
+          <div class="value" style="color:#276749;" id="dietTons">—</div>
+          <div class="label">Diet</div>
+        </div>
+        <div class="stat-box" style="background:#faf5ff; border-color:#d6bcfa;">
+          <div class="value" style="color:#553c9a;" id="perMonth">—</div>
+          <div class="label">Per Month</div>
+        </div>
+      </div>
+
+      <!-- Breakdown bars -->
+      <div class="breakdown">
+        <h3>📊 Breakdown by Category</h3>
+        <div class="bar-item">
+          <div class="bar-header">
+            <span class="bar-name">🚗 Transport</span>
+            <span class="bar-val" id="bar-transport-val">0t</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="bar-transport" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header">
+            <span class="bar-name">🏠 Home Energy</span>
+            <span class="bar-val" id="bar-home-val">0t</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="bar-home" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header">
+            <span class="bar-name">🍽️ Diet</span>
+            <span class="bar-val" id="bar-diet-val">0t</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="bar-diet" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison -->
+      <div class="compare-block">
+        <h3>🌐 How You Compare to the World</h3>
+        <div class="compare-row">
+          <span class="c-label">🌍 Global average</span>
+          <span class="c-value">4.7 tonnes/year</span>
+        </div>
+        <div class="compare-row">
+          <span class="c-label">🇺🇸 US average</span>
+          <span class="c-value">14.5 tonnes/year</span>
+        </div>
+        <div class="compare-row">
+          <span class="c-label">🇪🇺 EU average</span>
+          <span class="c-value">6.8 tonnes/year</span>
+        </div>
+        <div class="compare-row">
+          <span class="c-label">🎯 Paris Agreement target (2050)</span>
+          <span class="c-value">2.0 tonnes/year</span>
+        </div>
+        <div class="compare-row">
+          <span class="c-label">👤 Your footprint</span>
+          <span class="c-yours" id="yourFootprintRow">—</span>
+        </div>
+      </div>
+
+      <div class="verdict-block" id="verdictBlock"></div>
+
+      <a class="share-btn" id="shareBtn" href="#" target="_blank">
+        🐦 Share My Result on Twitter
+      </a>
+    </div>
+  </div>
+
+  <div class="ad-placeholder" id="ad-placeholder">Advertisement</div>
+
+  <div class="card article-section">
+    <h3>What Is a Carbon Footprint?</h3>
+    <p>A carbon footprint is the total amount of greenhouse gases — primarily carbon dioxide (CO₂) and methane — generated by our actions. It's measured in tonnes of CO₂ equivalent (CO₂e) per year and covers everything from the fuel in your car to the food on your plate.</p>
+
+    <h3>How We Calculate Your Footprint</h3>
+    <p>We use established emissions factors from sources including the EPA, IPCC, and Our World in Data. Car emissions are based on average fuel economy and CO₂ per mile. Flight emissions include a radiative forcing multiplier to account for the additional warming effect of high-altitude emissions. Diet figures are based on lifecycle analysis of food production emissions.</p>
+
+    <h3>What's the Biggest Driver of Carbon Emissions?</h3>
+    <p>For most people in developed countries, transport — especially flying and driving — accounts for the largest share of personal emissions. A single long-haul return flight can produce more CO₂ than several months of driving. Diet is the second largest factor, with beef and dairy production being particularly emissions-intensive.</p>
+
+    <h3>How to Reduce Your Carbon Footprint</h3>
+    <p>The highest-impact changes are: flying less, switching to an electric vehicle or using public transport, reducing beef and dairy consumption, and switching to renewable energy at home. Small changes like recycling and turning off lights, while positive, have a much smaller impact than these structural choices.</p>
+
+    <h3>The Paris Agreement Target</h3>
+    <p>To limit global warming to 1.5°C above pre-industrial levels, the world needs to reach net-zero emissions by around 2050. This means the average person needs to reduce their footprint to approximately 2 tonnes of CO₂e per year — a dramatic reduction from today's global average of 4.7 tonnes.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+  <p style="margin-top:10px; font-size:12px; color:#718096;">
+    Emissions estimates are based on EPA, IPCC, and Our World in Data emissions factors. Figures are approximations for illustrative purposes only.
+  </p>
+</footer>
+
+<script>
+  function calculate() {
+    const carMiles     = parseFloat(document.getElementById('carMiles').value)    || 0;
+    const carFactor    = parseFloat(document.getElementById('carType').value);
+    const shortFlights = parseFloat(document.getElementById('shortFlights').value) || 0;
+    const longFlights  = parseFloat(document.getElementById('longFlights').value)  || 0;
+    const electricBill = parseFloat(document.getElementById('electricBill').value) || 0;
+    const heatingFactor= parseFloat(document.getElementById('heatingType').value);
+    const household    = parseFloat(document.getElementById('household').value)    || 1;
+    const dietFactor   = parseFloat(document.getElementById('dietType').value);
+    const wasteFactor  = parseFloat(document.getElementById('foodWaste').value);
+
+    // Transport (tonnes CO2e/year)
+    const carTons      = (carMiles * 52 * carFactor) / 1000;
+    const shortFlightT = shortFlights * 0.255;
+    const longFlightT  = longFlights  * 1.620;
+    const transportTons = carTons + shortFlightT + longFlightT;
+
+    // Home (tonnes CO2e/year)
+    const electricTons  = (electricBill * 12 * 0.92) / 1000;
+    const heatingTons   = heatingFactor;
+    const homeTons      = (electricTons + heatingTons) / household;
+
+    // Diet (tonnes CO2e/year)
+    const dietTons = dietFactor + wasteFactor;
+
+    const total = transportTons + homeTons + dietTons;
+    const maxBar = Math.max(transportTons, homeTons, dietTons, 1);
+
+    // Rating
+    let color, badge, verdict;
+    if (total <= 2) {
+      color = '#134e5e'; badge = '🌱 Excellent — below Paris target';
+      verdict = `Your footprint of <strong>${total.toFixed(1)} tonnes/year</strong> is below the Paris Agreement target of 2 tonnes. You're among the most climate-conscious people on Earth. Keep it up!`;
+    } else if (total <= 4.7) {
+      color = '#71b280'; badge = '✅ Good — below global average';
+      verdict = `Your footprint of <strong>${total.toFixed(1)} tonnes/year</strong> is below the global average of 4.7 tonnes. You're doing better than most, but there's still room to reduce further toward the 2-tonne Paris target.`;
+    } else if (total <= 10) {
+      color = '#e9a03b'; badge = '⚠️ Average — room to improve';
+      verdict = `Your footprint of <strong>${total.toFixed(1)} tonnes/year</strong> is around the average for developed countries. Your biggest opportunity to reduce is likely <strong>${transportTons > homeTons && transportTons > dietTons ? 'transport' : homeTons > dietTons ? 'home energy' : 'diet'}</strong>.`;
+    } else {
+      color = '#e53e3e'; badge = '🔴 High — significant impact';
+      verdict = `Your footprint of <strong>${total.toFixed(1)} tonnes/year</strong> is significantly above global averages. The good news: high footprints have the most room to improve. Focus first on <strong>${transportTons > homeTons && transportTons > dietTons ? 'reducing flights and driving' : homeTons > dietTons ? 'home energy efficiency' : 'shifting toward a plant-based diet'}</strong>.`;
+    }
+
+    // Update UI
+    document.getElementById('bigResult').style.background = `linear-gradient(135deg, ${color} 0%, #71b280 100%)`;
+    document.getElementById('totalTons').textContent    = total.toFixed(1);
+    document.getElementById('resultBadge').textContent  = badge;
+    document.getElementById('transportTons').textContent = transportTons.toFixed(1) + 't';
+    document.getElementById('homeTons').textContent      = homeTons.toFixed(1) + 't';
+    document.getElementById('dietTons').textContent      = dietTons.toFixed(1) + 't';
+    document.getElementById('perMonth').textContent      = (total / 12).toFixed(2) + 't';
+    document.getElementById('yourFootprintRow').textContent = total.toFixed(1) + ' tonnes/year';
+    document.getElementById('verdictBlock').innerHTML   = verdict;
+
+    // Bars
+    document.getElementById('bar-transport').style.width = (transportTons / maxBar * 100) + '%';
+    document.getElementById('bar-home').style.width      = (homeTons / maxBar * 100) + '%';
+    document.getElementById('bar-diet').style.width      = (dietTons / maxBar * 100) + '%';
+    document.getElementById('bar-transport-val').textContent = transportTons.toFixed(2) + 't';
+    document.getElementById('bar-home-val').textContent      = homeTons.toFixed(2) + 't';
+    document.getElementById('bar-diet-val').textContent      = dietTons.toFixed(2) + 't';
+
+    // Share
+    const tweet = `My carbon footprint is  tonnes of CO₂ per year. The global average is 4.7t and the Paris target is 2t. How does yours compare? 🌍👇`;
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=&url=`;
+
+    document.getElementById('resultPanel').classList.add('visible');
+    document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+</body>
+</html>

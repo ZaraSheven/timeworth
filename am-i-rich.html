@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Am I Rich? Compare Your Income to the World | Global Wealth Calculator</title>
+  <meta name="description" content="See how your income compares to the world's 8 billion people. Find out your global income percentile instantly." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header a {
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    header a:hover { color: white; }
+
+    .hero {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+      text-align: center;
+      padding: 60px 24px 48px;
+    }
+
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 520px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card h2 { font-size: 1.2rem; margin-bottom: 24px; color: #1a1a2e; }
+
+    .input-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .input-row { display: flex; gap: 10px; }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus { border-color: #11998e; }
+
+    select {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: #11998e; }
+
+    /* Result Panel */
+    .result-panel {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .result-panel.visible { display: block; }
+
+    .percentile-display {
+      text-align: center;
+      padding: 32px 24px;
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      border-radius: 16px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .percentile-display .big-number {
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .percentile-display .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    /* Bar Chart */
+    .bar-section { margin-bottom: 20px; }
+
+    .bar-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+
+    .bar-wrapper {
+      background: #e2e8f0;
+      border-radius: 50px;
+      height: 28px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #11998e, #38ef7d);
+      transition: width 0.8s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      min-width: 40px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: #f8fffe;
+      border: 2px solid #c6f6d5;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .stat-box .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #11998e;
+      margin-bottom: 4px;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #888;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* Context blocks */
+    .context-block {
+      border-left: 4px solid #11998e;
+      background: #f0fffe;
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 14px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    .context-block strong { color: #11998e; }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+
+    .share-btn:hover { background: #0d8fd9; }
+
+    .ad-placeholder {
+      background: #f0f4f8;
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .article-section { line-height: 1.8; color: #555; }
+    .article-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 24px 0 10px;
+    }
+    .article-section p { margin-bottom: 14px; }
+
+    footer {
+      background: #1a1a2e;
+      color: #a0aec0;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    footer a { color: #11998e; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+      .percentile-display .big-number { font-size: 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <strong style="color:white;">⏱ TimeWorth</strong>
+  <a href="index.html">← All Calculators</a>
+</header>
+
+<div class="hero">
+  <h1>Am I Rich?</h1>
+  <p>See how your income compares to every person on Earth. Your global wealth percentile, instantly.</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>💵 Enter Your Income</h2>
+
+    <div class="input-group">
+      <label>Your Income Amount</label>
+      <div class="input-row">
+        <input type="number" id="incomeAmount" placeholder="e.g. 50000" min="0" oninput="calculate()" />
+        <select id="incomeType" onchange="calculate()">
+          <option value="yearly">Per Year</option>
+          <option value="monthly">Per Month</option>
+          <option value="daily">Per Day</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Currency</label>
+      <select id="currency" onchange="calculate()">
+        <option value="1">🇺🇸 USD – US Dollar</option>
+        <option value="0.011">🇨🇳 CNY – Chinese Yuan</option>
+        <option value="0.92">🇪🇺 EUR – Euro</option>
+        <option value="0.79">🇬🇧 GBP – British Pound</option>
+        <option value="0.65">🇦🇺 AUD – Australian Dollar</option>
+        <option value="0.74">🇨🇦 CAD – Canadian Dollar</option>
+        <option value="0.031">🇮🇳 INR – Indian Rupee</option>
+        <option value="0.0027">🇯🇵 JPY – Japanese Yen</option>
+        <option value="0.056">🇧🇷 BRL – Brazilian Real</option>
+        <option value="0.054">🇲🇽 MXN – Mexican Peso</option>
+      </select>
+    </div>
+
+    <!-- Result Panel -->
+    <div class="result-panel" id="resultPanel">
+
+      <div class="percentile-display">
+        <div class="big-number" id="percentileNum">—</div>
+        <div class="subtitle" id="percentileText">of the world earns less than you</div>
+      </div>
+
+      <div class="bar-section">
+        <h3>📊 Your Position Among 8 Billion People</h3>
+        <div class="bar-wrapper">
+          <div class="bar-fill" id="barFill" style="width:0%">0%</div>
+        </div>
+        <div class="bar-label">
+          <span>$0 / year</span>
+          <span>You</span>
+          <span>Top earners</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="value" id="dailyUSD">—</div>
+          <div class="label">Your Daily Income (USD)</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="richerCount">—</div>
+          <div class="label">People Richer Than You</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="poorerCount">—</div>
+          <div class="label">People Earning Less</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="globalAvg">$3,000</div>
+          <div class="label">Global Median Income / Year</div>
+        </div>
+      </div>
+
+      <div id="contextBlock" class="context-block"></div>
+
+      <a class="share-btn" id="shareBtn" href="#" target="_blank">
+        🐦 Share My Result on Twitter
+      </a>
+
+    </div>
+  </div>
+
+  <div class="ad-placeholder" id="ad-placeholder">Advertisement</div>
+
+  <div class="card article-section">
+    <h3>How Rich Are You Really?</h3>
+    <p>When we think about wealth, we usually compare ourselves to people around us — our neighbors, colleagues, or social media feeds. But zoom out to a global scale and the picture changes dramatically. If you earn more than $3,000 a year, you're already above the global median income.</p>
+
+    <h3>How This Calculator Works</h3>
+    <p>We use global income distribution data based on World Bank research to estimate where your income falls among the world's population. Your income is converted to USD for comparison, then mapped against a model of how income is distributed across approximately 8 billion people worldwide.</p>
+
+    <h3>What Does "Top X%" Actually Mean?</h3>
+    <p>Being in the top 10% globally doesn't mean you feel rich — especially if you live in a high cost-of-living city. Purchasing power, local costs, and social context all shape how wealthy you feel day to day. This calculator is about global perspective, not local comfort.</p>
+
+    <h3>The Global Income Gap</h3>
+    <p>The world's income distribution is extremely unequal. The richest 1% of the global population holds more wealth than the bottom 50% combined. Even a modest income in a developed country places you well above billions of people who live on just a few dollars a day.</p>
+
+    <h3>Why This Matters</h3>
+    <p>Understanding your place in the global economy can shift your perspective on gratitude, spending, and giving. Many people who feel financially stressed in wealthy countries are, by global standards, extraordinarily well-off. This calculator is a tool for perspective — not judgment.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TimeWorth · <a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact</a></p>
+</footer>
+
+<script>
+  // Simplified global income distribution model
+  // Based on World Bank data approximation
+  // Breakpoints: [annual USD income, cumulative % of world population below]
+  const distribution = [
+    [0,      0],
+    [500,    15],
+    [1000,   25],
+    [2000,   38],
+    [3000,   50],
+    [5000,   60],
+    [8000,   68],
+    [12000,  75],
+    [20000,  82],
+    [30000,  87],
+    [50000,  92],
+    [75000,  95],
+    [100000, 97],
+    [200000, 99],
+    [500000, 99.9],
+  ];
+
+  function getPercentile(annualUSD) {
+    if (annualUSD <= 0) return 0;
+    for (let i = 1; i < distribution.length; i++) {
+      const [inc0, pct0] = distribution[i - 1];
+      const [inc1, pct1] = distribution[i];
+      if (annualUSD <= inc1) {
+        const ratio = (annualUSD - inc0) / (inc1 - inc0);
+        return pct0 + ratio * (pct1 - pct0);
+      }
+    }
+    return 99.9;
+  }
+
+  function fmtBillion(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(0) + 'M';
+    return n.toLocaleString();
+  }
+
+  function calculate() {
+    const amount   = parseFloat(document.getElementById('incomeAmount').value);
+    const type     = document.getElementById('incomeType').value;
+    const fxRate   = parseFloat(document.getElementById('currency').value);
+
+    if (!amount || amount <= 0) {
+      document.getElementById('resultPanel').classList.remove('visible');
+      return;
+    }
+
+    // Convert to annual USD
+    let annualLocal = amount;
+    if (type === 'monthly') annualLocal = amount * 12;
+    if (type === 'daily')   annualLocal = amount * 365;
+    const annualUSD = annualLocal * fxRate;
+    const dailyUSD  = annualUSD / 365;
+
+    const percentile = getPercentile(annualUSD);
+    const worldPop   = 8e9;
+    const poorerCount  = Math.round(worldPop * percentile / 100);
+    const richerCount  = worldPop - poorerCount;
+
+    // Update UI
+    document.getElementById('percentileNum').textContent  = percentile.toFixed(1) + '%';
+    document.getElementById('percentileText').textContent = 'of the world earns less than you';
+    document.getElementById('barFill').style.width        = Math.min(percentile, 100) + '%';
+    document.getElementById('barFill').textContent        = percentile.toFixed(1) + '%';
+    document.getElementById('dailyUSD').textContent       = '$' + dailyUSD.toFixed(2);
+    document.getElementById('poorerCount').textContent    = fmtBillion(poorerCount);
+    document.getElementById('richerCount').textContent    = fmtBillion(richerCount);
+
+    // Context message
+    let msg = '';
+    if (percentile >= 99)
+      msg = `You are in the <strong>global top 1%</strong>. Your annual income of <strong>$${Math.round(annualUSD).toLocaleString()}</strong> places you among the wealthiest people on Earth.`;
+    else if (percentile >= 95)
+      msg = `You are in the <strong>global top 5%</strong>. You earn more than <strong>${fmtBillion(poorerCount)} people</strong> worldwide — that's a remarkable position on a global scale.`;
+    else if (percentile >= 80)
+      msg = `You are in the <strong>global top 20%</strong>. While you may not feel wealthy locally, your income of <strong>$${Math.round(annualUSD).toLocaleString()}/year</strong> is well above the global average of ~$3,000/year.`;
+    else if (percentile >= 50)
+      msg = `You are <strong>above the global median</strong>. The world median income is around $3,000/year — you're earning more than half of all people on Earth.`;
+    else
+      msg = `You are <strong>below the global median</strong> of ~$3,000/year. Billions of people share similar or lower income levels worldwide.`;
+
+    document.getElementById('contextBlock').innerHTML = msg;
+
+    // Share link
+    const tweetText = `I just found out I'm richer than ${percentile.toFixed(1)}% of the world's population 🌍 Find out where YOU rank 👇`;
+    document.getElementById('shareBtn').href =
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(window.location.href)}`;
+
+    document.getElementById('resultPanel').classList.add('visible');
+  }
+</script>
+
+</body>
+</html>
